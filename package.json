@@ -1,0 +1,35 @@
+{
+  "name": "maniculeicons",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "icons": "bun scripts/build.ts",
+    "check": "bun scripts/check.ts",
+    "sheet": "bun scripts/sheet.ts",
+    "dev": "bun scripts/build.ts && vite",
+    "build": "bun scripts/build.ts && tsc -b && vite build",
+    "build:packages": "bun scripts/build.ts && bun scripts/build-packages.ts",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "motion": "^15.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.13",
+    "@rolldown/plugin-babel": "^0.3.1",
+    "@types/babel__core": "^7.20.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}

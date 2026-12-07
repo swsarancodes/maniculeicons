@@ -1,0 +1,22 @@
+{
+  "name": "@manicule/svg",
+  "version": "0.1.0",
+  "description": "Manicule Icons as plain SVG files and sprites, one folder per style.",
+  "license": "MIT",
+  "files": [
+    "outline",
+    "solid",
+    "duotone",
+    "bulk",
+    "gradient",
+    "glass",
+    "animated",
+    "sprite-*.svg",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/manicule/maniculeicons",
+    "directory": "packages/svg"
+  }
+}

@@ -1,0 +1,98 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { IconStyle } from '@manicule/icons'
+
+export type Theme = 'light' | 'dark'
+
+export interface Prefs {
+  style: IconStyle
+  size: number
+  strokeWidth: number
+  /** null = follow the text color */
+  color: string | null
+  secondary: string | null
+}
+
+export const DEFAULT_PREFS: Prefs = { style: 'outline', size: 28, strokeWidth: 2, color: null, secondary: null }
+
+/** Concrete palette per theme — SVG gradient stops cannot read CSS variables. */
+export const PALETTE: Record<Theme, { ink: string; accent: string }> = {
+  light: { ink: '#1F1B16', accent: '#E0482A' },
+  dark: { ink: '#EFE9DE', accent: '#FF6A47' },
+}
+
+interface Ctx {
+  prefs: Prefs
+  set: (p: Partial<Prefs>) => void
+  reset: () => void
+  theme: Theme
+  setTheme: (t: Theme) => void
+  /** concrete colors to hand the renderer */
+  ink: string
+  accent: string
+}
+
+const PrefsCtx = createContext<Ctx | null>(null)
+
+function load<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? { ...fallback, ...JSON.parse(raw) } : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function systemTheme(): Theme {
+  try {
+    const stored = localStorage.getItem('manicule-theme')
+    if (stored === 'light' || stored === 'dark') return stored
+  } catch {
+    /* storage unavailable */
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+export function PrefsProvider({ children }: { children: ReactNode }) {
+  const [prefs, setPrefs] = useState<Prefs>(() => load('manicule-prefs', DEFAULT_PREFS))
+  const [theme, setThemeState] = useState<Theme>(systemTheme)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('manicule-prefs', JSON.stringify(prefs))
+    } catch {
+      /* ignore */
+    }
+  }, [prefs])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#161513' : '#F7F4EE')
+  }, [theme])
+
+  const setTheme = (t: Theme) => {
+    setThemeState(t)
+    try {
+      localStorage.setItem('manicule-theme', t)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const { ink, accent } = PALETTE[theme]
+  const value: Ctx = {
+    prefs,
+    set: (p) => setPrefs((old) => ({ ...old, ...p })),
+    reset: () => setPrefs(DEFAULT_PREFS),
+    theme,
+    setTheme,
+    ink,
+    accent,
+  }
+  return <PrefsCtx.Provider value={value}>{children}</PrefsCtx.Provider>
+}
+
+export function usePrefs() {
+  const c = useContext(PrefsCtx)
+  if (!c) throw new Error('usePrefs outside PrefsProvider')
+  return c
+}

@@ -1,0 +1,47 @@
+{
+  "name": "@manicule/react",
+  "version": "0.1.0",
+  "description": "Manicule Icons for React \u2014 tree-shakable components in seven styles: outline, solid, duotone, bulk, gradient, glass, animated.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./dynamic": {
+      "types": "./dist/dynamic.d.ts",
+      "import": "./dist/dynamic.js"
+    }
+  },
+  "files": [
+    "LICENSE",
+    "dist"
+  ],
+  "keywords": [
+    "icons",
+    "react",
+    "svg",
+    "icon-library",
+    "duotone",
+    "glass",
+    "gradient"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/manicule/maniculeicons",
+    "directory": "packages/react"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "dependencies": {
+    "@manicule/icons": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

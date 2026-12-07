@@ -1,0 +1,250 @@
+import { getIcon } from '@manicule/icons'
+import { Icon } from '@manicule/react'
+import { Code } from '../components/ui'
+import { usePrefs } from '../lib/prefs'
+
+const SECTIONS = [
+  ['install', 'Install'],
+  ['react', 'React'],
+  ['props', 'Props'],
+  ['provider', 'Defaults'],
+  ['styles', 'Styles'],
+  ['vanilla', 'Vanilla JS'],
+  ['svg', 'SVG & sprites'],
+  ['a11y', 'Accessibility'],
+  ['contribute', 'Drawing icons'],
+] as const
+
+const PROPS: [string, string, string, string][] = [
+  ['variant', "'outline' | 'solid' | 'duotone' | 'bulk' | 'gradient' | 'glass' | 'animated'", "'outline'", 'Which style to render.'],
+  ['size', 'number | string', '24', 'Width and height. Numbers are pixels.'],
+  ['strokeWidth', 'number', '2', 'Line weight on the 24px grid.'],
+  ['absoluteStrokeWidth', 'boolean', 'false', 'Keep the line at strokeWidth pixels at any size.'],
+  ['color', 'string', "'currentColor'", 'Main color. Follows the text color by default.'],
+  ['secondaryColor', 'string', "'#FF5A36'", 'Second color for gradient and glass.'],
+  ['tintOpacity', 'number', '0.3 / 0.4', 'Strength of the tint in duotone and bulk.'],
+  ['duration', 'number', '0.9', 'Animated: seconds for one layer to draw.'],
+  ['loop', 'boolean', 'false', 'Animated: draw, hold and erase forever.'],
+  ['title', 'string', '—', 'Accessible name. Makes the icon a labelled image.'],
+  ['…svg props', 'SVGProps', '—', 'className, style, onClick, aria-* and the rest pass through.'],
+]
+
+export default function Docs() {
+  const { ink, accent } = usePrefs()
+  const cam = getIcon('camera')!
+  return (
+    <div className="docs">
+      <nav className="docs-nav" aria-label="On this page">
+        <p className="muted">Documentation</p>
+        {SECTIONS.map(([id, label]) => (
+          <a key={id} href={`#/docs/#${id}`}>
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <article className="prose">
+        <h1>Documentation</h1>
+        <p className="lede">Three packages built from the same icon sources. Pick the one that matches how you build.</p>
+
+        <h2 id="install">Install</h2>
+        <table>
+          <tbody>
+            <tr>
+              <td><code>@manicule/react</code></td>
+              <td>React components, one per icon. Most people want this.</td>
+            </tr>
+            <tr>
+              <td><code>@manicule/icons</code></td>
+              <td>Framework-free core: icon data and an SVG renderer. Use it with Vue, Svelte, Solid, servers or build scripts.</td>
+            </tr>
+            <tr>
+              <td><code>@manicule/svg</code></td>
+              <td>Plain SVG files and sprites for every style. No JavaScript.</td>
+            </tr>
+          </tbody>
+        </table>
+        <Code lang="shell" code={`npm i @manicule/react\n# or\nbun add @manicule/react`} />
+
+        <h2 id="react">React</h2>
+        <p>
+          Every icon is a named export ending in <code>Icon</code>. Names are the PascalCase of the library name: <code>map-pin</code> →{' '}
+          <code>MapPinIcon</code>.
+        </p>
+        <Code
+          lang="tsx"
+          code={`import { CameraIcon } from '@manicule/react'
+
+<CameraIcon />                                  // outline, 24px, currentColor
+<CameraIcon variant="solid" size={20} />
+<CameraIcon variant="glass" color="#16140F" secondaryColor="#FF5A36" />
+<CameraIcon variant="animated" loop />`}
+        />
+        <div className="demo-row">
+          {(['outline', 'solid', 'glass', 'animated'] as const).map((v) => (
+            <Icon key={v} icon={cam} variant={v} size={36} color={ink} secondaryColor={accent} loop={v === 'animated'} />
+          ))}
+        </div>
+        <p>
+          Need to pick an icon by name at runtime — from a CMS, say? Use <code>DynamicIcon</code>. It pulls in the whole set, so prefer named
+          imports elsewhere.
+        </p>
+        <Code lang="tsx" code={`import { DynamicIcon } from '@manicule/react/dynamic'\n\n<DynamicIcon name={item.icon} variant="duotone" />`} />
+
+        <h2 id="props">Props</h2>
+        <div className="table-wrap">
+          <table className="props">
+            <thead>
+              <tr>
+                <th>Prop</th>
+                <th>Type</th>
+                <th>Default</th>
+                <th>What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PROPS.map(([p, t, d, w]) => (
+                <tr key={p}>
+                  <td><code>{p}</code></td>
+                  <td><code className="type">{t}</code></td>
+                  <td><code>{d}</code></td>
+                  <td>{w}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="provider">Defaults with a provider</h2>
+        <p>Set props once for a whole subtree. Props on an icon still win; providers nest.</p>
+        <Code
+          lang="tsx"
+          code={`import { ManiculeProvider } from '@manicule/react'
+
+<ManiculeProvider variant="duotone" size={20} strokeWidth={1.75}>
+  <Sidebar />
+</ManiculeProvider>`}
+        />
+
+        <h2 id="styles">How the styles work</h2>
+        <p>
+          Each icon is drawn once on a 24px grid as a few layers. Every layer has a role, and each style paints the roles differently:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Outline</th>
+              <th>Solid · Gradient</th>
+              <th>Duotone</th>
+              <th>Bulk</th>
+              <th>Glass</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>base</code></td>
+              <td>line</td>
+              <td>filled</td>
+              <td>line</td>
+              <td>40% fill</td>
+              <td>frosted front</td>
+            </tr>
+            <tr>
+              <td><code>accent</code></td>
+              <td>line</td>
+              <td>filled, gap around it</td>
+              <td>line + tint</td>
+              <td>full fill</td>
+              <td>vivid back</td>
+            </tr>
+            <tr>
+              <td><code>line</code></td>
+              <td>line</td>
+              <td>line</td>
+              <td>line</td>
+              <td>line</td>
+              <td>line</td>
+            </tr>
+            <tr>
+              <td><code>cut</code></td>
+              <td>line</td>
+              <td>punched out</td>
+              <td>line</td>
+              <td>line on top</td>
+              <td>line</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <strong>Animated</strong> draws the outline in, layer by layer, using SMIL — so it works in an <code>&lt;img&gt;</code> tag and in
+          static SVG files, with no CSS or JavaScript to set up.
+        </p>
+
+        <h2 id="vanilla">Vanilla JS, Vue, Svelte, servers</h2>
+        <p>
+          <code>renderSvg</code> returns a string; <code>iconToNode</code> returns a small element tree you can map to any framework.
+        </p>
+        <Code
+          lang="ts"
+          code={`import { getIcon, renderSvg } from '@manicule/icons'
+
+const svg = renderSvg(getIcon('camera')!, {
+  style: 'gradient',
+  size: 32,
+  color: '#16140F',
+  secondaryColor: '#FF5A36',
+})
+button.innerHTML = svg`}
+        />
+
+        <h2 id="svg">SVG files & sprites</h2>
+        <p>
+          <code>@manicule/svg</code> has a folder per style and a sprite per style. Files use <code>currentColor</code>, so they inherit text
+          color when inlined.
+        </p>
+        <Code
+          lang="html"
+          code={`<!-- one file -->
+<img src="node_modules/@manicule/svg/duotone/camera.svg" width="24" height="24" alt="">
+
+<!-- sprite: include sprite-outline.svg once, then -->
+<svg width="24" height="24"><use href="#camera" /></svg>`}
+        />
+
+        <h2 id="a11y">Accessibility</h2>
+        <ul>
+          <li>
+            Icons are decorative by default and render with <code>aria-hidden="true"</code>.
+          </li>
+          <li>
+            Pass <code>title</code> (or <code>aria-label</code>) and the icon becomes <code>role="img"</code> with that name.
+          </li>
+          <li>For icon-only buttons, label the button, not the icon.</li>
+          <li>The animated style runs once by default; use <code>loop</code> sparingly.</li>
+        </ul>
+        <Code lang="tsx" code={`<button aria-label="Delete file">\n  <TrashIcon />\n</button>\n\n<WifiOffIcon title="Offline" />`} />
+
+        <h2 id="contribute">Drawing icons</h2>
+        <p>An icon is a few lines of TypeScript. Here is the camera:</p>
+        <Code
+          lang="ts"
+          code={`{
+  name: 'camera',
+  category: 'media',
+  tags: ['photo', 'picture', 'snapshot'],
+  layers: [
+    { path: 'M3 9a2 2 0 0 1 2-2h2.2l1.4-2.1A2 2 0 0 1 10.3 4h3.4…Z' }, // base
+    { circle: [12, 13, 3.5], role: 'accent' },                        // lens
+  ],
+}`}
+        />
+        <p>
+          Then run the contact sheet to see your drawing in every style, and the checker to catch open shapes and off-grid geometry. The full
+          guide lives in <code>docs/DRAWING-ICONS.md</code>.
+        </p>
+        <Code lang="shell" code={`bun scripts/sheet.ts --names camera --scale 3\nbun scripts/check.ts`} />
+      </article>
+    </div>
+  )
+}

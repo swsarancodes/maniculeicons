@@ -1,0 +1,107 @@
+# ☞ Manicule Icons
+
+**Icons drawn once, rendered seven ways.** An open-source icon library where every
+icon is a single 24px drawing, and a small renderer turns it into seven styles:
+
+| Style      | Looks like                              |                |
+|------------|-----------------------------------------|----------------|
+| `outline`  | round 2px line, no fill                 |                |
+| `solid`    | filled, interior details cut out        |                |
+| `duotone`  | line with a soft tinted accent          |                |
+| `bulk`     | filled at 40%, accent at full strength  |                |
+| `gradient` | solid with a two-color sweep            | premium · free |
+| `glass`    | frosted front pane over a vivid back    | premium · free |
+| `animated` | line that draws itself in (SMIL)        | premium · free |
+
+Everything, including the premium styles, is MIT-licensed.
+
+## Packages
+
+| Package           | What it is                                                        |
+|-------------------|-------------------------------------------------------------------|
+| `@manicule/react` | Tree-shakable React components, one per icon                      |
+| `@manicule/icons` | Framework-free core: icon data + SVG renderer (Vue, Svelte, SSR…) |
+| `@manicule/svg`   | Plain `.svg` files and `<symbol>` sprites, one folder per style   |
+
+```bash
+npm i @manicule/react
+```
+
+```tsx
+import { CameraIcon, BellIcon, ManiculeProvider } from '@manicule/react'
+
+<CameraIcon />                                      // outline, 24px, currentColor
+<CameraIcon variant="solid" size={20} />
+<BellIcon variant="glass" secondaryColor="#FF5A36" />
+<CameraIcon variant="animated" loop title="Camera" />
+
+<ManiculeProvider variant="duotone" size={20}>      // defaults for a subtree
+  <Sidebar />
+</ManiculeProvider>
+```
+
+Props: `variant`, `size`, `strokeWidth`, `absoluteStrokeWidth`, `color`,
+`secondaryColor`, `tintOpacity`, `duration`, `loop`, `title`, plus any SVG prop.
+
+```ts
+import { getIcon, renderSvg } from '@manicule/icons'
+
+renderSvg(getIcon('camera')!, { style: 'gradient', size: 32 })
+```
+
+## How it works
+
+Each icon is a list of layers, and each layer has a role:
+
+```ts
+{
+  name: 'camera',
+  category: 'media',
+  tags: ['photo', 'picture'],
+  layers: [
+    { path: 'M3 9a2 2 0 0 1 2-2h2.2l1.4-2.1…Z' },   // base — the silhouette
+    { circle: [12, 13, 3.5], role: 'accent' },      // accent — the lens
+  ],
+}
+```
+
+- `base` — the main closed shape: a line in outline, filled in solid.
+- `accent` — a highlighted part: tinted in duotone, full-strength in bulk, the
+  vivid back pane in glass, with a gap cut around it in solid.
+- `line` — an open stroke, drawn as a line in every style.
+- `cut` — an interior detail, punched out of the fill in solid styles.
+
+That is the whole trick. Fix a drawing once, and all seven styles are fixed.
+
+## Developing
+
+```bash
+bun install
+bun run dev                 # generates code from icon sources, starts the site
+bun run check               # validates every icon
+bun run sheet -- --names camera,heart --scale 3   # contact sheet PNG, all styles
+bun run build:packages      # builds packages/*/dist
+```
+
+Repository layout:
+
+```
+packages/core/src/icons/*.ts   icon sources, one file per category
+packages/core/src/render.ts    the style renderer
+packages/react/src/            React bindings (icons.gen.ts is generated)
+packages/svg/                  generated SVG files and sprites
+scripts/                       build, check and contact-sheet tools
+src/                           the website
+docs/DRAWING-ICONS.md          how to draw an icon
+```
+
+## Contributing an icon
+
+Read [docs/DRAWING-ICONS.md](docs/DRAWING-ICONS.md), add your icon to the right
+category file, check it in every style with the contact sheet, run
+`bun run check`, and open a pull request.
+
+## License
+
+[MIT](LICENSE). Use the icons in anything — personal, commercial, client work,
+templates — with no attribution required.

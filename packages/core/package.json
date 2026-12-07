@@ -1,0 +1,40 @@
+{
+  "name": "@manicule/icons",
+  "version": "0.1.0",
+  "description": "Manicule Icons \u2014 200+ icons drawn once, rendered in seven styles. Framework-free core: icon data + SVG renderer.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./icons.json": "./icons.json"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "icons.json"
+  ],
+  "keywords": [
+    "icons",
+    "svg",
+    "icon-library",
+    "duotone",
+    "glass",
+    "gradient",
+    "outline",
+    "solid"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/manicule/maniculeicons",
+    "directory": "packages/core"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}
