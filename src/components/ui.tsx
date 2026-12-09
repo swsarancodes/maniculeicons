@@ -38,7 +38,17 @@ export function StyleLabel({ style }: { style: IconStyle }) {
   return <>{STYLE_META[style].label}</>
 }
 
-export function CopyButton({ text, label = 'Copy', className = 'btn ghost sm' }: { text: string | (() => string); label?: string; className?: string }) {
+export function CopyButton({
+  text,
+  label = 'Copy',
+  className = 'btn ghost sm',
+  onCopied,
+}: {
+  text: string | (() => string)
+  label?: string
+  className?: string
+  onCopied?: () => void
+}) {
   const [done, setDone] = useState(false)
   return (
     <button
@@ -47,6 +57,7 @@ export function CopyButton({ text, label = 'Copy', className = 'btn ghost sm' }:
       onClick={async () => {
         if (await copyText(typeof text === 'function' ? text() : text)) {
           setDone(true)
+          onCopied?.()
           setTimeout(() => setDone(false), 1400)
         }
       }}
@@ -79,13 +90,13 @@ function highlight(code: string): ReactNode[] {
   return out
 }
 
-export function Code({ code, lang, copy = true }: { code: string; lang?: string; copy?: boolean }) {
+export function Code({ code, lang, copy = true, wrap = false, onCopy }: { code: string; lang?: string; copy?: boolean; wrap?: boolean; onCopy?: () => void }) {
   return (
-    <div className="code">
+    <div className={`code${wrap ? ' wrap' : ''}`}>
       {(lang || copy) && (
         <div className="code-bar">
           <span>{lang}</span>
-          {copy && <CopyButton text={code} />}
+          {copy && <CopyButton text={code} onCopied={onCopy} />}
         </div>
       )}
       <pre>

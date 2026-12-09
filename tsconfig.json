@@ -3,5 +3,12 @@
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
-  ]
+  ],
+  // read by `bun test`, which resolves the workspace aliases the same way Vite does
+  "compilerOptions": {
+    "paths": {
+      "@maniculeicons/icons": ["./packages/core/src/index.ts"],
+      "@maniculeicons/react": ["./packages/react/src/index.ts"]
+    }
+  }
 }

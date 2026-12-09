@@ -61,12 +61,15 @@ Not using React? The web component works in Vue, Svelte, Astro or plain HTML:
 
 ## The site
 
-- **Library**: search every icon, switch styles live, tune size, stroke and
-  color, and copy SVG, JSX or web-component code. Search links are shareable.
+- **Library**: search every icon (synonyms, plurals and typos welcome), switch
+  styles live, tune size, stroke and color, star favorites, and copy SVG, JSX,
+  web-component, CSS or data-URI code. Search links are shareable.
 - **Studio**: collect icons, style the whole set or single icons (color,
-  stroke, background plate, motion), undo and redo, share the set as a link,
-  and export SVG, PNG, a sprite, React code or a zip.
-- **⌘K** anywhere: jump to any icon, copy it, or add it to the Studio.
+  stroke, background plate, motion), preview the set in phone, desktop and
+  home-screen mockups, undo and redo, share the set as a link, and export SVG,
+  PNG, a sprite, React code or a zip.
+- **⌘K** anywhere: jump to any icon, copy it, star it, or add it to the Studio.
+  Press **?** for every shortcut.
 
 ## How it works
 

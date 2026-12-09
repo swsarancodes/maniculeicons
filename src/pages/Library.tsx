@@ -9,7 +9,10 @@ import { playMotion } from '../lib/motion'
 import { usePrefs } from '../lib/prefs'
 import { href, navigate, setQuery } from '../lib/router'
 import { useStudio } from '../lib/studio'
-import { searchIcons } from '../lib/search'
+import { searchIcons, suggest } from '../lib/search'
+import { useCollections } from '../lib/collections'
+import { copyText, svgString } from '../lib/exporters'
+import { isTyping, toast } from '../lib/events'
 
 const COLORS = ['#E0482A', '#2F6BFF', '#14A06B', '#E8A300', '#E5484D', '#0EA5B7']
 const SECONDARIES = ['#FF5A36', '#FFB224', '#2F6BFF', '#14A06B', '#F25DA4', '#7C8CFF']
@@ -17,15 +20,42 @@ const SECONDARIES = ['#FF5A36', '#FFB224', '#2F6BFF', '#14A06B', '#F25DA4', '#7C
 function Tile({ icon, onOpen, active }: { icon: IconDef; onOpen: () => void; active: boolean }) {
   const { prefs, accent } = usePrefs()
   const { has, toggle } = useStudio()
+  const { isFavorite, toggleFavorite, touch } = useCollections()
   const picked = has(icon.name)
+  const starred = isFavorite(icon.name)
   const play = (e: { currentTarget: Element }) => playMotion(e.currentTarget.querySelector('svg'), icon)
+  const studio = () => {
+    toggle(icon.name)
+    toast(picked ? `Removed ${icon.name} from Studio` : `Added ${icon.name} to Studio`, picked ? 'minus' : 'plus')
+  }
+  const star = () => {
+    const on = toggleFavorite(icon.name)
+    toast(on ? `Starred ${icon.name}` : `Unstarred ${icon.name}`, 'star')
+  }
+  /** Single-key actions on the focused tile. */
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    const k = e.key.toLowerCase()
+    if (k === 'c') {
+      e.preventDefault()
+      touch(icon.name)
+      void copyText(svgString(icon, prefs, accent)).then((ok) => ok && toast(`Copied ${icon.name}.svg`))
+    } else if (k === 's') {
+      e.preventDefault()
+      studio()
+    } else if (k === 'f') {
+      e.preventDefault()
+      star()
+    }
+  }
   return (
-    <div className={`tile${active ? ' active' : ''}${picked ? ' picked' : ''}`} onPointerEnter={play}>
+    <div className={`tile${active ? ' active' : ''}${picked ? ' picked' : ''}${starred ? ' starred' : ''}`} onPointerEnter={play}>
       <button
         type="button"
         className="tile-open"
         onClick={(e) => (e.metaKey || e.ctrlKey || e.shiftKey ? toggle(icon.name) : onOpen())}
         onFocus={play}
+        onKeyDown={onKey}
         title={icon.name}
       >
         <span className="tile-art">
@@ -42,6 +72,9 @@ function Tile({ icon, onOpen, active }: { icon: IconDef; onOpen: () => void; act
       </button>
       <button type="button" className="tile-check" aria-pressed={picked} aria-label={`${picked ? 'Remove' : 'Add'} ${icon.name} ${picked ? 'from' : 'to'} Studio`} onClick={() => toggle(icon.name)}>
         <Glyph name={picked ? 'check' : 'plus'} size={12} strokeWidth={2.5} />
+      </button>
+      <button type="button" className="tile-star" aria-pressed={starred} aria-label={`${starred ? 'Unstar' : 'Star'} ${icon.name}`} onClick={star}>
+        <Glyph name="star" variant={starred ? 'solid' : 'outline'} size={13} strokeWidth={2.25} />
       </button>
     </div>
   )
@@ -88,16 +121,18 @@ function Tray() {
   )
 }
 
-const isCat = (c: string | null): c is CategoryId => !!c && c in CATEGORIES
+type View = CategoryId | 'all' | 'favorites' | 'recent'
+const isView = (c: string | null): c is View => !!c && (c in CATEGORIES || c === 'favorites' || c === 'recent')
 const SUGGEST = ['arrow', 'chart', 'file', 'cloud', 'user', 'calendar', 'play', 'lock']
 
 export default function Library({ selected, query }: { selected?: string; query: URLSearchParams }) {
   const { prefs, set, reset } = usePrefs()
   const { add } = useStudio()
+  const coll = useCollections()
   const [q, setQ] = useState(() => query.get('q') ?? (selected && !getIcon(selected) ? selected.replace(/-/g, ' ') : ''))
-  const [cat, setCat] = useState<CategoryId | 'all'>(() => {
+  const [cat, setCat] = useState<View>(() => {
     const c = query.get('c')
-    return isCat(c) ? c : 'all'
+    return isView(c) ? c : 'all'
   })
   const gridRef = useRef<HTMLDivElement>(null)
 
@@ -112,16 +147,16 @@ export default function Library({ selected, query }: { selected?: string; query:
     setQuery({ q: q.trim() || null, c: cat === 'all' ? null : cat, style: null })
   }, [q, cat])
 
-  // links that change the query while the library is open (tag chips, the palette)
-  const linkQ = query.get('q')
-  useEffect(() => {
-    if (linkQ != null) {
-      setQ(linkQ)
-      const c = query.get('c')
-      setCat(isCat(c) ? c : 'all')
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linkQ])
+  // Links that change the query while the library is open (nav, tag chips, the palette):
+  // each navigation parses a fresh query object, so adjust state during render when it
+  // changes. In-app links carry the current query, so a bare `#/icons` means start over.
+  const [seenQuery, setSeenQuery] = useState(query)
+  if (seenQuery !== query) {
+    setSeenQuery(query)
+    setQ(query.get('q') ?? '')
+    const c = query.get('c')
+    setCat(isView(c) ? c : 'all')
+  }
   const dq = useDeferredValue(q)
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -132,16 +167,18 @@ export default function Library({ selected, query }: { selected?: string; query:
   }, [])
 
   const list = useMemo(() => {
-    const pool = cat === 'all' ? icons : icons.filter((i) => i.category === cat)
+    const pool =
+      cat === 'all' ? icons : cat === 'favorites' ? coll.favorites : cat === 'recent' ? coll.recents : icons.filter((i) => i.category === cat)
     return searchIcons(pool, dq)
-  }, [cat, dq])
+  }, [cat, dq, coll.favorites, coll.recents])
+  const didYouMean = useMemo(() => (list.length ? [] : suggest(icons, dq)), [list.length, dq])
+  const viewName = cat === 'all' ? 'All icons' : cat === 'favorites' ? 'Favorites' : cat === 'recent' ? 'Recent' : CATEGORIES[cat]
 
   const current = selected ? getIcon(selected) : undefined
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement)?.closest('input, textarea, select')
-      if (e.key === '/' && !typing) {
+      if (e.key === '/' && !isTyping(e)) {
         e.preventDefault()
         searchRef.current?.focus()
         searchRef.current?.select()
@@ -155,7 +192,10 @@ export default function Library({ selected, query }: { selected?: string; query:
     const s = window.location.hash.split('?')[1]
     return s ? `?${s}` : ''
   }
-  const open = (name: string) => navigate(`#/icons/${name}${qs()}`, Boolean(selected))
+  const open = (name: string) => {
+    coll.touch(name)
+    navigate(`#/icons/${name}${qs()}`, Boolean(selected))
+  }
   const step = (dir: 1 | -1) => {
     if (!current) return
     const i = list.findIndex((x) => x.name === current.name)
@@ -188,6 +228,19 @@ export default function Library({ selected, query }: { selected?: string; query:
           <span>All icons</span>
           <span className="n">{icons.length}</span>
         </button>
+        <button type="button" className={`cat-mine${cat === 'favorites' ? ' on' : ''}`} onClick={() => setCat('favorites')}>
+          <span>
+            <Glyph name="star" size={14} variant={coll.favorites.length ? 'solid' : 'outline'} /> Favorites
+          </span>
+          <span className="n">{coll.favorites.length}</span>
+        </button>
+        <button type="button" className={`cat-mine${cat === 'recent' ? ' on' : ''}`} onClick={() => setCat('recent')}>
+          <span>
+            <Glyph name="history" size={14} /> Recent
+          </span>
+          <span className="n">{coll.recents.length}</span>
+        </button>
+        <span className="cats-rule" aria-hidden="true" />
         {(Object.keys(CATEGORIES) as CategoryId[])
           .filter((c) => counts[c])
           .map((c) => (
@@ -264,16 +317,38 @@ export default function Library({ selected, query }: { selected?: string; query:
         <div className="lib-head">
           <div>
             <h1>
-              {cat === 'all' ? 'All icons' : CATEGORIES[cat]}
+              {viewName}
               <span>{list.length}</span>
             </h1>
             <p className="lib-hint">
-              Click an icon for code and downloads. Press <Glyph name="plus" size={12} strokeWidth={2.5} /> or ⌘-click to collect icons, then style the set in Studio.
+              <span>Tap an icon for code and downloads.</span>
+              <span className="hint-pointer">
+                Press <Glyph name="plus" size={12} strokeWidth={2.5} /> or ⌘-click to collect icons for Studio, <Glyph name="star" size={12} strokeWidth={2.5} /> to keep a favorite.
+              </span>
+              <span className="hint-touch">
+                Use <Glyph name="plus" size={12} strokeWidth={2.5} /> to collect icons for Studio and <Glyph name="star" size={12} strokeWidth={2.5} /> to keep a favorite.
+              </span>
             </p>
           </div>
-          <button type="button" className="btn ghost sm" onClick={() => add(...list.map((i) => i.name))}>
-            Select all {list.length}
-          </button>
+          <div className="lib-head-actions">
+            {cat === 'recent' && list.length > 0 && (
+              <button type="button" className="btn ghost sm" onClick={coll.clearRecents}>
+                Clear recent
+              </button>
+            )}
+            {list.length > 0 && (
+              <button
+                type="button"
+                className="btn ghost sm"
+                onClick={() => {
+                  add(...list.map((i) => i.name))
+                  toast(`Added ${list.length} icons to Studio`, 'plus')
+                }}
+              >
+                <Glyph name="plus" size={14} /> Select all {list.length}
+              </button>
+            )}
+          </div>
         </div>
 
         {list.length ? (
@@ -282,15 +357,47 @@ export default function Library({ selected, query }: { selected?: string; query:
               <Tile key={icon.name} icon={icon} active={icon.name === current?.name} onOpen={() => open(icon.name)} />
             ))}
           </div>
+        ) : (cat === 'favorites' || cat === 'recent') && !dq.trim() ? (
+          <div className="empty">
+            <Glyph name={cat === 'favorites' ? 'star' : 'history'} size={28} />
+            <h2>{cat === 'favorites' ? 'No favorites yet' : 'Nothing here yet'}</h2>
+            <p>
+              {cat === 'favorites'
+                ? 'Star the icons you reach for often with the ☆ on any tile. They stay in this browser.'
+                : 'Icons you open, copy or download show up here, newest first.'}
+            </p>
+            <div className="empty-chips">
+              <button type="button" className="chip" onClick={() => setCat('all')}>
+                Browse all {icons.length} icons
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="empty">
             <Glyph name="search" size={28} />
-            <h2>No icon matches “{q}”{cat !== 'all' ? ` in ${CATEGORIES[cat]}` : ''}</h2>
-            <p>Try a broader word, or one of these.</p>
+            <h2>
+              No icon matches “{q}”{cat !== 'all' ? ` in ${viewName}` : ''}
+            </h2>
+            {didYouMean.length > 0 ? (
+              <p className="did-you-mean">
+                Did you mean{' '}
+                {didYouMean.map((d, i) => (
+                  <span key={d}>
+                    {i > 0 && (i === didYouMean.length - 1 ? ' or ' : ', ')}
+                    <button type="button" className="link-btn" onClick={() => setQ(d)}>
+                      {d}
+                    </button>
+                  </span>
+                ))}
+                ?
+              </p>
+            ) : (
+              <p>Try a broader word, or one of these.</p>
+            )}
             <div className="empty-chips">
               {cat !== 'all' && (
                 <button type="button" className="chip" onClick={() => setCat('all')}>
-                  Search all categories
+                  Search all icons
                 </button>
               )}
               {SUGGEST.map((w) => (

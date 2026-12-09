@@ -40,6 +40,48 @@ export function htmlString(icon: IconDef, p: Prefs, style: IconStyle = p.style) 
   return `<script type="module">\n  import '@maniculeicons/icons/element'\n</script>\n\n<manicule-icon ${attrs.join(' ')}></manicule-icon>`
 }
 
+/** Percent-encode only what a data URI needs, so the markup stays readable and short. */
+export function svgDataUri(svg: string) {
+  const body = svg
+    .replace(/"/g, "'")
+    .replace(/\s+/g, ' ')
+    .replace(/[\r\n%#{}<>]/g, encodeURIComponent)
+  return `data:image/svg+xml,${body}`
+}
+
+/** A one-line SVG fit for a data URI: concrete colors where the style needs them. */
+function flatSvg(icon: IconDef, p: Prefs, accent: string, color: string) {
+  return renderSvg(icon, {
+    style: p.style === 'animated' ? 'outline' : p.style,
+    size: 24,
+    strokeWidth: p.strokeWidth,
+    color,
+    secondaryColor: p.secondary ?? accent,
+    idPrefix: 'mi',
+  })
+}
+
+/**
+ * A CSS utility class. Single-color styles become a mask, so the icon takes the
+ * element's `color`; gradient and glass keep their colors as a background image.
+ */
+export function cssString(icon: IconDef, p: Prefs, accent: string, ink: string) {
+  const cls = `.icon-${icon.name}`
+  const sizeRules = `  display: inline-block;\n  width: ${p.size}px;\n  height: ${p.size}px;`
+  if (p.style === 'gradient' || p.style === 'glass' || p.color) {
+    const uri = svgDataUri(flatSvg(icon, p, accent, p.color ?? ink))
+    return `${cls} {\n${sizeRules}\n  background: url("${uri}") center / contain no-repeat;\n}`
+  }
+  const uri = svgDataUri(flatSvg(icon, p, accent, '#000'))
+  return `${cls} {\n${sizeRules}\n  background-color: currentColor;\n  -webkit-mask: url("${uri}") center / contain no-repeat;\n  mask: url("${uri}") center / contain no-repeat;\n}\n\n/* <span class="icon-${icon.name}"></span> */`
+}
+
+/** `<img>` markup with the icon inlined as a data URI. */
+export function dataUriString(icon: IconDef, p: Prefs, accent: string, ink: string) {
+  const uri = svgDataUri(flatSvg(icon, p, accent, p.color ?? ink))
+  return `${uri}\n\n<img src="${uri}" width="${p.size}" height="${p.size}" alt="${icon.name}" />`
+}
+
 export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text)
