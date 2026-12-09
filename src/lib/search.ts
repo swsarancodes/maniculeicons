@@ -1,4 +1,4 @@
-import type { IconDef } from '@manicule/icons'
+import type { IconDef } from '@maniculeicons/icons'
 
 /** Ranks name matches above tag matches; every word in the query must hit. */
 export function searchIcons(list: IconDef[], q: string): IconDef[] {

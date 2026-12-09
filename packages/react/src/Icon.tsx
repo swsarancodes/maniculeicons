@@ -1,5 +1,5 @@
 import { createContext, createElement, forwardRef, useContext, useId, type ForwardRefExoticComponent, type ReactNode, type RefAttributes, type SVGProps } from 'react'
-import { iconToNode, type IconDef, type IconStyle, type RenderOptions, type SvgNode } from '@manicule/icons'
+import { iconToNode, type IconDef, type IconStyle, type RenderOptions, type SvgNode } from '@maniculeicons/icons'
 
 export interface ManiculeOptions {
   /** One of outline | solid | duotone | bulk | gradient | glass | animated. Default outline. */

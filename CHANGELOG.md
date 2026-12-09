@@ -10,11 +10,11 @@ First public release.
   glass and animated.
 
 ### Packages
-- `@manicule/react`: tree-shakable components, `ManiculeProvider` for
-  defaults, and `@manicule/react/dynamic` for icons by name.
-- `@manicule/icons`: icon data, `renderSvg` / `iconToNode`, and the
-  `<manicule-icon>` web component (`@manicule/icons/element`).
-- `@manicule/svg`: plain SVG files and a sprite per style.
+- `@maniculeicons/react`: tree-shakable components, `ManiculeProvider` for
+  defaults, and `@maniculeicons/react/dynamic` for icons by name.
+- `@maniculeicons/icons`: icon data, `renderSvg` / `iconToNode`, and the
+  `<manicule-icon>` web component (`@maniculeicons/icons/element`).
+- `@maniculeicons/svg`: plain SVG files and a sprite per style.
 
 ### Site
 - Library with search, categories, live style / size / stroke / color

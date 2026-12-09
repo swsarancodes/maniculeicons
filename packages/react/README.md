@@ -1,14 +1,14 @@
-# @manicule/react
+# @maniculeicons/react
 
 Manicule Icons for React: one tree-shakable component per icon, in seven
 styles from a single drawing.
 
 ```bash
-npm i @manicule/react
+npm i @maniculeicons/react
 ```
 
 ```tsx
-import { BellIcon, CameraIcon, ManiculeProvider } from '@manicule/react'
+import { BellIcon, CameraIcon, ManiculeProvider } from '@maniculeicons/react'
 
 <CameraIcon />                                    // outline, 24px, currentColor
 <CameraIcon variant="solid" size={20} />
@@ -37,7 +37,7 @@ Any other SVG prop (`className`, `style`, `onClick`, …) passes through.
 Icons by name, when the name is only known at runtime (includes the whole set):
 
 ```tsx
-import { DynamicIcon } from '@manicule/react/dynamic'
+import { DynamicIcon } from '@maniculeicons/react/dynamic'
 
 <DynamicIcon name={item.icon} variant="duotone" />
 ```

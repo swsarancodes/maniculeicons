@@ -1,16 +1,16 @@
-# @manicule/icons
+# @maniculeicons/icons
 
 The framework-free core of Manicule Icons: every icon's drawing, the renderer
 that turns one drawing into seven styles, and a `<manicule-icon>` web component.
 
 ```bash
-npm i @manicule/icons
+npm i @maniculeicons/icons
 ```
 
 ## Renderer
 
 ```ts
-import { getIcon, renderSvg, iconToNode } from '@manicule/icons'
+import { getIcon, renderSvg, iconToNode } from '@maniculeicons/icons'
 
 const svg = renderSvg(getIcon('camera')!, { style: 'gradient', size: 32 })
 
@@ -26,7 +26,7 @@ unique per page when you inline several gradient or glass icons).
 
 ```html
 <script type="module">
-  import '@manicule/icons/element'
+  import '@maniculeicons/icons/element'
 </script>
 
 <manicule-icon name="bell" variant="glass" size="32"></manicule-icon>
@@ -38,5 +38,5 @@ icon; use the renderer for the smallest bundles.
 
 ## Data
 
-`icons` is the full list, `iconNames` the names, and `@manicule/icons/icons.json`
+`icons` is the full list, `iconNames` the names, and `@maniculeicons/icons/icons.json`
 the raw drawings. MIT licensed.

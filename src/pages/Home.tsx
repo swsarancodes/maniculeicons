@@ -1,5 +1,5 @@
-import { getIcon, icons as ALL, STYLES, STYLE_META, type IconDef, type IconStyle } from '@manicule/icons'
-import { Icon } from '@manicule/react'
+import { getIcon, icons as ALL, STYLES, STYLE_META, type IconDef, type IconStyle } from '@maniculeicons/icons'
+import { Icon } from '@maniculeicons/react'
 import { GITHUB_URL } from '../components/Chrome'
 import { Anatomy } from '../components/Anatomy'
 import { LensHero } from '../components/LensHero'
@@ -128,7 +128,7 @@ function StudioPromo() {
 const SAMPLES = {
   react: {
     lang: 'tsx',
-    code: `import { BellIcon, CameraIcon } from '@manicule/react'
+    code: `import { BellIcon, CameraIcon } from '@maniculeicons/react'
 
 <CameraIcon variant="duotone" />
 <BellIcon variant="glass" />
@@ -137,7 +137,7 @@ const SAMPLES = {
   html: {
     lang: 'html',
     code: `<script type="module">
-  import '@manicule/icons/element'
+  import '@maniculeicons/icons/element'
 </script>
 
 <manicule-icon name="camera" variant="duotone"></manicule-icon>
@@ -146,14 +146,14 @@ const SAMPLES = {
   },
   svg: {
     lang: 'html',
-    code: `<!-- one sprite per style, from @manicule/svg -->
+    code: `<!-- one sprite per style, from @maniculeicons/svg -->
 <svg width="24" height="24">
   <use href="sprite-duotone.svg#camera" />
 </svg>`,
   },
   core: {
     lang: 'ts',
-    code: `import { getIcon, renderSvg } from '@manicule/icons'
+    code: `import { getIcon, renderSvg } from '@maniculeicons/icons'
 
 const svg = renderSvg(getIcon('bell')!, {
   style: 'glass',
@@ -178,9 +178,9 @@ function Use() {
           the plain SVG files and sprites.
         </p>
         <ul className="facts">
-          <li><b>@manicule/react</b> components with a shared provider</li>
-          <li><b>@manicule/icons</b> drawings, renderer and a {'<manicule-icon>'} element for Vue, Svelte and HTML</li>
-          <li><b>@manicule/svg</b> files and sprites for any stack</li>
+          <li><b>@maniculeicons/react</b> components with a shared provider</li>
+          <li><b>@maniculeicons/icons</b> drawings, renderer and a {'<manicule-icon>'} element for Vue, Svelte and HTML</li>
+          <li><b>@maniculeicons/svg</b> files and sprites for any stack</li>
         </ul>
       </div>
       <div className="pair-body">
@@ -275,8 +275,8 @@ function Finale() {
             <kbd>⌘K</kbd>
           </button>
           <div className="finale-install">
-            <code>npm i @manicule/react</code>
-            <CopyButton text="npm i @manicule/react" label="Copy" className="btn ghost sm" />
+            <code>npm i @maniculeicons/react</code>
+            <CopyButton text="npm i @maniculeicons/react" label="Copy" className="btn ghost sm" />
           </div>
         </div>
       </div>

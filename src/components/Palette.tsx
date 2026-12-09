@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { CATEGORIES, icons, STYLES, type IconDef } from '@manicule/icons'
-import { Icon } from '@manicule/react'
+import { CATEGORIES, icons, STYLES, type IconDef } from '@maniculeicons/icons'
+import { Icon } from '@maniculeicons/react'
 import { copyText, svgString } from '../lib/exporters'
 import { playMotion } from '../lib/motion'
 import { usePrefs } from '../lib/prefs'
@@ -9,6 +9,7 @@ import { href, navigate } from '../lib/router'
 import { searchIcons } from '../lib/search'
 import { useStudio } from '../lib/studio'
 import { Glyph } from './ui'
+import { ICON_REQUEST_URL } from '../lib/site'
 
 type Item =
   | { kind: 'icon'; id: string; icon: IconDef }
@@ -72,7 +73,7 @@ export function Palette() {
       { kind: 'action', id: 'a-docs', label: 'Read the docs', glyph: 'book-open', words: 'docs documentation install react props', run: () => go(href('docs')) },
       { kind: 'action', id: 'a-home', label: 'Home', glyph: 'home', words: 'home landing start', run: () => go(href('home')) },
       { kind: 'action', id: 'a-theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`, glyph: theme === 'dark' ? 'sun' : 'moon', words: 'theme dark light mode appearance', run: () => (setTheme(theme === 'dark' ? 'light' : 'dark'), close()) },
-      { kind: 'action', id: 'a-install', label: 'Copy install command', glyph: 'terminal', hint: 'npm i @manicule/react', words: 'install npm copy package react', run: () => void copyText('npm i @manicule/react').then(() => (setFlash('Copied install command'), close())) },
+      { kind: 'action', id: 'a-install', label: 'Copy install command', glyph: 'terminal', hint: 'npm i @maniculeicons/react', words: 'install npm copy package react', run: () => void copyText('npm i @maniculeicons/react').then(() => (setFlash('Copied install command'), close())) },
       ...(studio.selection.length
         ? [{ kind: 'action' as const, id: 'a-clear', label: 'Clear Studio selection', glyph: 'trash', words: 'studio clear selection empty remove', run: () => (studio.clear(), close()) }]
         : []),
@@ -194,7 +195,7 @@ export function Palette() {
                   {items.length === 0 && (
                     <div className="pal-empty">
                       <p>Nothing matches “{q}”</p>
-                      <a href="https://github.com/manicule/maniculeicons/issues/new?template=icon-request.yml" target="_blank" rel="noreferrer">
+                      <a href={ICON_REQUEST_URL} target="_blank" rel="noreferrer">
                         Request this icon
                       </a>
                     </div>

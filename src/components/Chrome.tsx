@@ -1,12 +1,14 @@
-import { getIcon, icons } from '@manicule/icons'
-import { Icon } from '@manicule/react'
+import { getIcon, icons } from '@maniculeicons/icons'
+import { Icon } from '@maniculeicons/react'
 import { usePrefs } from '../lib/prefs'
 import { useStudio } from '../lib/studio'
 import { href, type Route } from '../lib/router'
 import { Glyph } from './ui'
 import { openPalette } from './Palette'
 
-export const GITHUB_URL = 'https://github.com/manicule/maniculeicons'
+import { GITHUB_URL, ICON_REQUEST_URL } from '../lib/site'
+
+export { GITHUB_URL }
 
 export function Logo() {
   const mark = getIcon('manicule')!
@@ -83,7 +85,7 @@ const FOOTER: { title: string; links: { label: string; to: string; ext?: boolean
     title: 'Community',
     links: [
       { label: 'GitHub', to: GITHUB_URL, ext: true },
-      { label: 'Request an icon', to: `${GITHUB_URL}/issues/new?template=icon-request.yml`, ext: true },
+      { label: 'Request an icon', to: ICON_REQUEST_URL, ext: true },
       { label: 'Drawing guide', to: `${GITHUB_URL}/blob/main/docs/DRAWING-ICONS.md`, ext: true },
       { label: 'Changelog', to: `${GITHUB_URL}/blob/main/CHANGELOG.md`, ext: true },
     ],

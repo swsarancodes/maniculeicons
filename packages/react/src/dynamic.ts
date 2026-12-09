@@ -1,5 +1,5 @@
 import { createElement, forwardRef } from 'react'
-import { getIcon } from '@manicule/icons'
+import { getIcon } from '@maniculeicons/icons'
 import { Icon, type IconProps } from './Icon'
 
 /**

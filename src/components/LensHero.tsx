@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion, useAnimationFrame, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import gsap from 'gsap'
-import { icons, STYLES, STYLE_META, type IconDef, type IconStyle } from '@manicule/icons'
-import { Icon } from '@manicule/react'
+import { icons, STYLES, STYLE_META, type IconDef, type IconStyle } from '@maniculeicons/icons'
+import { Icon } from '@maniculeicons/react'
 import { usePrefs } from '../lib/prefs'
 import { href } from '../lib/router'
 import { playMotion } from '../lib/motion'
@@ -200,8 +200,8 @@ export function LensHero() {
               Browse icons
             </a>
             <div className="install">
-              <code>npm i @manicule/react</code>
-              <CopyButton text="npm i @manicule/react" label="Copy" />
+              <code>npm i @maniculeicons/react</code>
+              <CopyButton text="npm i @maniculeicons/react" label="Copy" />
             </div>
           </div>
         </motion.div>

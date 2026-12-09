@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
-import type { IconDef } from '@manicule/icons'
+import type { IconDef } from '@maniculeicons/icons'
 
 gsap.registerPlugin(DrawSVGPlugin)
 

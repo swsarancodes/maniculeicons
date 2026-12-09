@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { getIcon, icons as ALL, nodeToString, STYLES, STYLE_META, type IconDef, type IconStyle } from '@manicule/icons'
+import { getIcon, icons as ALL, nodeToString, STYLES, STYLE_META, type IconDef, type IconStyle } from '@maniculeicons/icons'
 import { Code, CopyButton, Glyph, RegMarks } from '../components/ui'
 import { playMotion } from '../lib/motion'
 import { href, navigate, setQuery } from '../lib/router'

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { getIcon, iconToNode, nodeToString, type IconDef, type IconStyle, type SvgNode } from '@manicule/icons'
+import { getIcon, iconToNode, nodeToString, type IconDef, type IconStyle, type SvgNode } from '@maniculeicons/icons'
 
 /** Everything the Studio inspector can change. */
 export interface Look {
@@ -309,7 +309,7 @@ export function reactCode(icons: IconDef[], look: Look, overrides: Record<string
     return `  <${names[i]}${extra.length ? ' ' + extra.join(' ') : ''} />`
   })
   const wrap = (names.length ? names : ['BellIcon']).join(', ')
-  return `import { ManiculeProvider, ${wrap} } from '@manicule/react'
+  return `import { ManiculeProvider, ${wrap} } from '@maniculeicons/react'
 
 <ManiculeProvider ${base.join(' ')}>
 ${lines.join('\n') || '  <BellIcon />'}

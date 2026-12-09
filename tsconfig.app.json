@@ -23,8 +23,8 @@
     "noFallthroughCasesInSwitch": true,
 
     "paths": {
-      "@manicule/icons": ["./packages/core/src/index.ts"],
-      "@manicule/react": ["./packages/react/src/index.ts"]
+      "@maniculeicons/icons": ["./packages/core/src/index.ts"],
+      "@maniculeicons/react": ["./packages/react/src/index.ts"]
     }
   },
   "include": ["src", "packages/core/src", "packages/react/src"]

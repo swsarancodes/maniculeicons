@@ -1,7 +1,7 @@
 /**
  * `<manicule-icon>` — a framework-free custom element.
  *
- *   import '@manicule/icons/element'
+ *   import '@maniculeicons/icons/element'
  *
  *   <manicule-icon name="bell" variant="glass" size="32"></manicule-icon>
  *

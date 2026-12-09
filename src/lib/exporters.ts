@@ -1,4 +1,4 @@
-import { renderSvg, type IconDef, type IconStyle } from '@manicule/icons'
+import { renderSvg, type IconDef, type IconStyle } from '@maniculeicons/icons'
 import type { Prefs } from './prefs'
 
 export const pascal = (s: string) => s.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase())
@@ -26,7 +26,7 @@ export function jsxString(icon: IconDef, p: Prefs, style: IconStyle = p.style) {
   if (p.color) props.push(`color="${p.color}"`)
   if (p.secondary && (style === 'gradient' || style === 'glass')) props.push(`secondaryColor="${p.secondary}"`)
   const name = `${pascal(icon.name)}Icon`
-  return `import { ${name} } from '@manicule/react'\n\n<${name}${props.length ? ' ' + props.join(' ') : ''} />`
+  return `import { ${name} } from '@maniculeicons/react'\n\n<${name}${props.length ? ' ' + props.join(' ') : ''} />`
 }
 
 /** Snippet for the framework-free `<manicule-icon>` element. */
@@ -37,7 +37,7 @@ export function htmlString(icon: IconDef, p: Prefs, style: IconStyle = p.style) 
   if (p.strokeWidth !== 2) attrs.push(`stroke-width="${p.strokeWidth}"`)
   if (p.color) attrs.push(`color="${p.color}"`)
   if (p.secondary && (style === 'gradient' || style === 'glass')) attrs.push(`secondary-color="${p.secondary}"`)
-  return `<script type="module">\n  import '@manicule/icons/element'\n</script>\n\n<manicule-icon ${attrs.join(' ')}></manicule-icon>`
+  return `<script type="module">\n  import '@maniculeicons/icons/element'\n</script>\n\n<manicule-icon ${attrs.join(' ')}></manicule-icon>`
 }
 
 export async function copyText(text: string) {

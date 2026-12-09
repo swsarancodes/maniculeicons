@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CATEGORIES, icons as ALL, STYLES, STYLE_META, type IconDef } from '@manicule/icons'
-import { Icon } from '@manicule/react'
+import { CATEGORIES, icons as ALL, STYLES, STYLE_META, type IconDef } from '@maniculeicons/icons'
+import { Icon } from '@maniculeicons/react'
 import { hoverMotion } from '../lib/motion'
 import { useStudio } from '../lib/studio'
 import { usePrefs } from '../lib/prefs'

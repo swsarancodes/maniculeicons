@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { getIcon, STYLE_META, type IconStyle } from '@manicule/icons'
-import { Icon, type IconProps } from '@manicule/react'
+import { getIcon, STYLE_META, type IconStyle } from '@maniculeicons/icons'
+import { Icon, type IconProps } from '@maniculeicons/react'
 import { copyText } from '../lib/exporters'
 
 /** Site chrome icons — dogfooding the set. Renders nothing if a name is missing. */

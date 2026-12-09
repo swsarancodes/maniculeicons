@@ -19,16 +19,16 @@ Everything, including the premium styles, is MIT-licensed.
 
 | Package           | What it is                                                        |
 |-------------------|-------------------------------------------------------------------|
-| `@manicule/react` | Tree-shakable React components, one per icon                      |
-| `@manicule/icons` | Framework-free core: icon data, SVG renderer, `<manicule-icon>` web component |
-| `@manicule/svg`   | Plain `.svg` files and `<symbol>` sprites, one folder per style   |
+| `@maniculeicons/react` | Tree-shakable React components, one per icon                      |
+| `@maniculeicons/icons` | Framework-free core: icon data, SVG renderer, `<manicule-icon>` web component |
+| `@maniculeicons/svg`   | Plain `.svg` files and `<symbol>` sprites, one folder per style   |
 
 ```bash
-npm i @manicule/react
+npm i @maniculeicons/react
 ```
 
 ```tsx
-import { CameraIcon, BellIcon, ManiculeProvider } from '@manicule/react'
+import { CameraIcon, BellIcon, ManiculeProvider } from '@maniculeicons/react'
 
 <CameraIcon />                                      // outline, 24px, currentColor
 <CameraIcon variant="solid" size={20} />
@@ -44,7 +44,7 @@ Props: `variant`, `size`, `strokeWidth`, `absoluteStrokeWidth`, `color`,
 `secondaryColor`, `tintOpacity`, `duration`, `loop`, `title`, plus any SVG prop.
 
 ```ts
-import { getIcon, renderSvg } from '@manicule/icons'
+import { getIcon, renderSvg } from '@maniculeicons/icons'
 
 renderSvg(getIcon('camera')!, { style: 'gradient', size: 32 })
 ```
@@ -52,7 +52,7 @@ renderSvg(getIcon('camera')!, { style: 'gradient', size: 32 })
 Not using React? The web component works in Vue, Svelte, Astro or plain HTML:
 
 ```html
-<script type="module">import '@manicule/icons/element'</script>
+<script type="module">import '@maniculeicons/icons/element'</script>
 
 <manicule-icon name="bell" variant="glass" size="32"></manicule-icon>
 ```

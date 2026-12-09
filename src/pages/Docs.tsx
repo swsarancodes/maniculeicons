@@ -1,5 +1,5 @@
-import { getIcon } from '@manicule/icons'
-import { Icon } from '@manicule/react'
+import { getIcon } from '@maniculeicons/icons'
+import { Icon } from '@maniculeicons/react'
 import { Code } from '../components/ui'
 import { usePrefs } from '../lib/prefs'
 
@@ -52,20 +52,20 @@ export default function Docs() {
         <table>
           <tbody>
             <tr>
-              <td><code>@manicule/react</code></td>
+              <td><code>@maniculeicons/react</code></td>
               <td>React components, one per icon. Most people want this.</td>
             </tr>
             <tr>
-              <td><code>@manicule/icons</code></td>
+              <td><code>@maniculeicons/icons</code></td>
               <td>Framework-free core: icon data and an SVG renderer. Use it with Vue, Svelte, Solid, servers or build scripts.</td>
             </tr>
             <tr>
-              <td><code>@manicule/svg</code></td>
+              <td><code>@maniculeicons/svg</code></td>
               <td>Plain SVG files and sprites for every style. No JavaScript.</td>
             </tr>
           </tbody>
         </table>
-        <Code lang="shell" code={`npm i @manicule/react\n# or\nbun add @manicule/react`} />
+        <Code lang="shell" code={`npm i @maniculeicons/react\n# or\nbun add @maniculeicons/react`} />
 
         <h2 id="react">React</h2>
         <p>
@@ -74,7 +74,7 @@ export default function Docs() {
         </p>
         <Code
           lang="tsx"
-          code={`import { CameraIcon } from '@manicule/react'
+          code={`import { CameraIcon } from '@maniculeicons/react'
 
 <CameraIcon />                                  // outline, 24px, currentColor
 <CameraIcon variant="solid" size={20} />
@@ -90,7 +90,7 @@ export default function Docs() {
           Need to pick an icon by name at runtime — from a CMS, say? Use <code>DynamicIcon</code>. It pulls in the whole set, so prefer named
           imports elsewhere.
         </p>
-        <Code lang="tsx" code={`import { DynamicIcon } from '@manicule/react/dynamic'\n\n<DynamicIcon name={item.icon} variant="duotone" />`} />
+        <Code lang="tsx" code={`import { DynamicIcon } from '@maniculeicons/react/dynamic'\n\n<DynamicIcon name={item.icon} variant="duotone" />`} />
 
         <h2 id="props">Props</h2>
         <div className="table-wrap">
@@ -120,7 +120,7 @@ export default function Docs() {
         <p>Set props once for a whole subtree. Props on an icon still win; providers nest.</p>
         <Code
           lang="tsx"
-          code={`import { ManiculeProvider } from '@manicule/react'
+          code={`import { ManiculeProvider } from '@maniculeicons/react'
 
 <ManiculeProvider variant="duotone" size={20} strokeWidth={1.75}>
   <Sidebar />
@@ -188,7 +188,7 @@ export default function Docs() {
         </p>
         <Code
           lang="ts"
-          code={`import { getIcon, renderSvg } from '@manicule/icons'
+          code={`import { getIcon, renderSvg } from '@maniculeicons/icons'
 
 const svg = renderSvg(getIcon('camera')!, {
   style: 'gradient',
@@ -207,7 +207,7 @@ button.innerHTML = svg`}
         <Code
           lang="html"
           code={`<script type="module">
-  import '@manicule/icons/element'
+  import '@maniculeicons/icons/element'
 </script>
 
 <manicule-icon name="bell"></manicule-icon>
@@ -224,13 +224,13 @@ button.innerHTML = svg`}
 
         <h2 id="svg">SVG files & sprites</h2>
         <p>
-          <code>@manicule/svg</code> has a folder per style and a sprite per style. Files use <code>currentColor</code>, so they inherit text
+          <code>@maniculeicons/svg</code> has a folder per style and a sprite per style. Files use <code>currentColor</code>, so they inherit text
           color when inlined.
         </p>
         <Code
           lang="html"
           code={`<!-- one file -->
-<img src="node_modules/@manicule/svg/duotone/camera.svg" width="24" height="24" alt="">
+<img src="node_modules/@maniculeicons/svg/duotone/camera.svg" width="24" height="24" alt="">
 
 <!-- sprite: include sprite-outline.svg once, then -->
 <svg width="24" height="24"><use href="#camera" /></svg>`}

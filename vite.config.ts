@@ -10,8 +10,8 @@ export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   resolve: {
     alias: {
-      '@manicule/icons': r('./packages/core/src/index.ts'),
-      '@manicule/react': r('./packages/react/src/index.ts'),
+      '@maniculeicons/icons': r('./packages/core/src/index.ts'),
+      '@maniculeicons/react': r('./packages/react/src/index.ts'),
     },
   },
   build: {

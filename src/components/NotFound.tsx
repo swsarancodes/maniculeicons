@@ -1,5 +1,5 @@
-import { getIcon } from '@manicule/icons'
-import { Icon } from '@manicule/react'
+import { getIcon } from '@maniculeicons/icons'
+import { Icon } from '@maniculeicons/react'
 import { href } from '../lib/router'
 import { openPalette } from './Palette'
 import { Glyph, RegMarks } from './ui'

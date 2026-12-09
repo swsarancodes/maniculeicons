@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { CATEGORIES, getIcon, icons, STYLES, type CategoryId, type IconDef } from '@manicule/icons'
-import { Icon } from '@manicule/react'
+import { CATEGORIES, getIcon, icons, STYLES, type CategoryId, type IconDef } from '@maniculeicons/icons'
+import { Icon } from '@maniculeicons/react'
 import { Glyph, Segmented, StyleLabel } from '../components/ui'
 import { IconDrawer } from '../components/IconDrawer'
 import { GITHUB_URL } from '../components/Chrome'

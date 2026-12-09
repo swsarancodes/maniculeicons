@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import type { IconStyle } from '@manicule/icons'
+import type { IconStyle } from '@maniculeicons/icons'
 
 export type Theme = 'light' | 'dark'
 

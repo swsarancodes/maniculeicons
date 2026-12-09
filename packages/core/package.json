@@ -1,5 +1,5 @@
 {
-  "name": "@manicule/icons",
+  "name": "@maniculeicons/icons",
   "version": "0.1.0",
   "description": "Manicule Icons — icons drawn once, rendered in seven styles. Framework-free core: icon data, SVG renderer and a <manicule-icon> web component.",
   "license": "MIT",
@@ -42,10 +42,16 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/manicule/maniculeicons",
+    "url": "https://github.com/swsarancodes/maniculeicons",
     "directory": "packages/core"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"
+  },
+  "bugs": {
+    "url": "https://github.com/swsarancodes/maniculeicons/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

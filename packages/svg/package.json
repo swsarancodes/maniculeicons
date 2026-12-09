@@ -1,5 +1,5 @@
 {
-  "name": "@manicule/svg",
+  "name": "@maniculeicons/svg",
   "version": "0.1.0",
   "description": "Manicule Icons as plain SVG files and sprites, one folder per style.",
   "license": "MIT",
@@ -17,7 +17,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/manicule/maniculeicons",
+    "url": "https://github.com/swsarancodes/maniculeicons",
     "directory": "packages/svg"
+  },
+  "bugs": {
+    "url": "https://github.com/swsarancodes/maniculeicons/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
