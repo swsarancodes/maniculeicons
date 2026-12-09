@@ -14,7 +14,10 @@
     "preview": "vite preview",
     "og": "bun scripts/og.ts",
     "test": "bun test",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "video": "bun video/render.ts --fps 60 --blur 2",
+    "video:stills": "bun video/render.ts --stills",
+    "video:capture": "bun video/capture.ts"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -32,6 +35,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "babel-plugin-react-compiler": "^1.0.0",
     "oxlint": "^1.94.0",
+    "puppeteer-core": "^26.1.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }
