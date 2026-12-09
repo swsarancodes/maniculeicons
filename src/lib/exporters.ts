@@ -29,6 +29,17 @@ export function jsxString(icon: IconDef, p: Prefs, style: IconStyle = p.style) {
   return `import { ${name} } from '@manicule/react'\n\n<${name}${props.length ? ' ' + props.join(' ') : ''} />`
 }
 
+/** Snippet for the framework-free `<manicule-icon>` element. */
+export function htmlString(icon: IconDef, p: Prefs, style: IconStyle = p.style) {
+  const attrs = [`name="${icon.name}"`]
+  if (style !== 'outline') attrs.push(`variant="${style}"`)
+  if (p.size !== 24) attrs.push(`size="${p.size}"`)
+  if (p.strokeWidth !== 2) attrs.push(`stroke-width="${p.strokeWidth}"`)
+  if (p.color) attrs.push(`color="${p.color}"`)
+  if (p.secondary && (style === 'gradient' || style === 'glass')) attrs.push(`secondary-color="${p.secondary}"`)
+  return `<script type="module">\n  import '@manicule/icons/element'\n</script>\n\n<manicule-icon ${attrs.join(' ')}></manicule-icon>`
+}
+
 export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text)

@@ -252,4 +252,102 @@ export const commerceIcons: IconDef[] = [
       { path: 'M9 9h.01M15 15h.01', role: 'cut' },
     ],
   },
+  {
+    name: 'euro',
+    category: 'commerce',
+    tags: ['currency', 'eur', 'money', 'europe', 'price'],
+    layers: [
+      { circle: [12, 12, 9] },
+      { path: 'M16.5 9a4.25 4.25 0 1 0 0 6M7.5 10.5h5M7.5 13.5h5', role: 'cut' },
+    ],
+  },
+  {
+    name: 'pound',
+    category: 'commerce',
+    tags: ['currency', 'gbp', 'sterling', 'money', 'price'],
+    layers: [
+      { circle: [12, 12, 9] },
+      { path: 'M15.15 8.75A2.5 2.5 0 0 0 10.5 10v4.5c0 1-.5 1.75-1.5 2.25h6.5M8.5 12.5h5', role: 'cut' },
+    ],
+  },
+  {
+    name: 'yen',
+    category: 'commerce',
+    tags: ['currency', 'jpy', 'yuan', 'money', 'price'],
+    layers: [
+      { circle: [12, 12, 9] },
+      { path: 'M8.75 7 12 11.5 15.25 7M12 11.5V17M9 12.5h6M9 15.5h6', role: 'cut' },
+    ],
+  },
+  {
+    name: 'rupee',
+    category: 'commerce',
+    tags: ['currency', 'inr', 'india', 'money', 'price'],
+    layers: [
+      { circle: [12, 12, 9] },
+      { path: 'M8.5 7h7M8.5 10h7M14 17l-5.5-4h2a3 3 0 0 0 0-6', role: 'cut' },
+    ],
+  },
+  {
+    name: 'scale',
+    category: 'commerce',
+    tags: ['balance', 'justice', 'law', 'legal', 'compare', 'weigh'],
+    layers: [
+      { path: 'M2.5 14h6a3 3 0 0 1-6 0Z', role: 'accent' },
+      { path: 'M15.5 14h6a3 3 0 0 1-6 0Z', role: 'accent' },
+      { path: 'M3 14 5.5 6.5 8 14M16 14l2.5-7.5L21 14M5.5 6.5h13M12 3.5v17M8 20.5h8', role: 'line' },
+    ],
+  },
+  {
+    name: 'landmark',
+    category: 'commerce',
+    tags: ['government', 'capitol', 'museum', 'institution', 'civic'],
+    layers: [
+      { path: 'M8 9.5V9a4 4 0 0 1 8 0v.5Z', role: 'accent' },
+      { rect: [3, 18.5, 18, 2.5, 1] },
+      { path: 'M12 2.5V5M3.5 9.5h17M6 12.5v3M10 12.5v3M14 12.5v3M18 12.5v3', role: 'line' },
+    ],
+  },
+  {
+    name: 'barcode',
+    category: 'commerce',
+    tags: ['scan', 'product', 'sku', 'upc', 'checkout'],
+    layers: [
+      { rect: [11, 5, 2, 14, 0.5], role: 'accent' },
+      { path: 'M4 5v14M7.5 5v14M16.5 5v14M20 5v14', role: 'line' },
+    ],
+  },
+  {
+    name: 'wallet-cards',
+    category: 'commerce',
+    tags: ['wallet', 'cards', 'payment', 'credit', 'finance'],
+    layers: [
+      { rect: [2.5, 9, 19, 12.5, 2.5] },
+      { rect: [15, 12.75, 6.5, 5, 1.5], role: 'accent' },
+      {
+        path: 'M4.5 9V7.5A1.5 1.5 0 0 1 6 6h12a1.5 1.5 0 0 1 1.5 1.5V9M6.5 6V4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V6',
+        role: 'line',
+      },
+    ],
+  },
+  {
+    name: 'receipt-text',
+    category: 'commerce',
+    tags: ['bill', 'invoice', 'itemized', 'order', 'total'],
+    layers: [
+      { path: 'M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17l-2.33-1.5L14.33 21 12 19.5 9.67 21l-2.34-1.5L5 21Z' },
+      { path: 'M8.5 6.5h3M14.5 6.5h1M8.5 10h3M14.5 10h1M8.5 14.5h7', role: 'cut' },
+    ],
+  },
+  {
+    name: 'hand-coins',
+    category: 'commerce',
+    tags: ['pay', 'donate', 'tip', 'savings', 'income'],
+    layers: [
+      { rect: [2.5, 12.5, 3.5, 9, 1.25] },
+      { circle: [15.5, 7, 3.5], role: 'accent' },
+      { circle: [6.5, 8, 2.5] },
+      { path: 'M6 14h5.75a2 2 0 0 1 0 4H9.5M6 20.5h7.6a2 2 0 0 0 1.4-.6l5.3-5.1a1.6 1.6 0 0 0-2.3-2.3L14 16.3', role: 'line' },
+    ],
+  },
 ]

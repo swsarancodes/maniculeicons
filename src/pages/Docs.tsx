@@ -10,6 +10,7 @@ const SECTIONS = [
   ['provider', 'Defaults'],
   ['styles', 'Styles'],
   ['vanilla', 'Vanilla JS'],
+  ['web-component', 'Web component'],
   ['svg', 'SVG & sprites'],
   ['a11y', 'Accessibility'],
   ['contribute', 'Drawing icons'],
@@ -197,6 +198,29 @@ const svg = renderSvg(getIcon('camera')!, {
 })
 button.innerHTML = svg`}
         />
+
+        <h2 id="web-component">Web component</h2>
+        <p>
+          <code>{'<manicule-icon>'}</code> works anywhere HTML does — Vue, Svelte, Astro, Angular, Rails or a static page. It renders into
+          light DOM, so <code>color</code> and <code>currentColor</code> inherit as usual, and every React prop has an attribute.
+        </p>
+        <Code
+          lang="html"
+          code={`<script type="module">
+  import '@manicule/icons/element'
+</script>
+
+<manicule-icon name="bell"></manicule-icon>
+<manicule-icon name="camera" variant="duotone" size="32"></manicule-icon>
+<manicule-icon name="heart" variant="glass" secondary-color="#FF5A36"></manicule-icon>
+<manicule-icon name="mail" variant="animated" loop label="Inbox"></manicule-icon>`}
+        />
+        <p>
+          Attributes: <code>name</code>, <code>variant</code>, <code>size</code>, <code>stroke-width</code>,{' '}
+          <code>absolute-stroke-width</code>, <code>color</code>, <code>secondary-color</code>, <code>tint-opacity</code>,{' '}
+          <code>duration</code>, <code>loop</code> and <code>label</code> (an accessible name; without it the icon is hidden from screen
+          readers). The element includes every icon, so for the smallest bundle in a framework app, prefer the renderer or React package.
+        </p>
 
         <h2 id="svg">SVG files & sprites</h2>
         <p>

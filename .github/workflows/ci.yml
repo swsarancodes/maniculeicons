@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Validate icons
+        run: bun run check
+      - name: Generate code from icon sources
+        run: bun run icons
+      - name: Test renderer
+        run: bun test
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Lint
+        run: bun run lint
+      - name: Build site
+        run: bunx vite build
+      - name: Build packages
+        run: bun scripts/build-packages.ts

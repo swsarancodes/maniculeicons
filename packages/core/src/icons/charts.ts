@@ -22,6 +22,23 @@ function ring(cx: number, cy: number, ro: number, ri: number, a0: number, a1: nu
   )
 }
 
+/** A column segment from y0 (top) to y1 (bottom); only the chosen ends get rounded corners. */
+function column(x: number, w: number, y0: number, y1: number, roundTop: boolean, roundBottom: boolean, r = 1.25) {
+  const top = roundTop ? `V${y0 + r}a${r} ${r} 0 0 1 ${r}-${r}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}` : `V${y0}h${w}`
+  const bottom = roundBottom ? `V${y1 - r}a${r} ${r} 0 0 1-${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1-${r}-${r}` : `V${y1}h-${w}`
+  return `M${x} ${y1 - (roundBottom ? r : 0)}${top}${bottom}Z`
+}
+
+/** A straight edge joining two circles, starting and ending on their outlines. */
+function link(a: [number, number, number], b: [number, number, number]): [number, number, number, number] {
+  const [ax, ay, ar] = a
+  const [bx, by, br] = b
+  const d = Math.hypot(bx - ax, by - ay)
+  const ux = (bx - ax) / d
+  const uy = (by - ay) / d
+  return [r2(ax + ux * ar), r2(ay + uy * ar), r2(bx - ux * br), r2(by - uy * br)]
+}
+
 export const chartsIcons: IconDef[] = [
   {
     name: 'bar-chart',
@@ -129,6 +146,108 @@ export const chartsIcons: IconDef[] = [
     layers: [
       { rect: [3, 3, 18, 18, 2.5] },
       { path: 'M7.5 7.5v9M12 7.5v4.5M16.5 7.5v6.5', role: 'cut' },
+    ],
+  },
+  {
+    name: 'chart-scatter',
+    category: 'charts',
+    tags: ['scatter plot', 'dots', 'correlation', 'distribution', 'data'],
+    layers: [
+      { poly: '3 3 3 21 21 21' },
+      { line: [8, 16, 8, 16.01] },
+      { line: [12, 11.5, 12, 11.51] },
+      { line: [8.5, 7.5, 8.5, 7.51] },
+      { line: [17, 15, 17, 15.01] },
+      { circle: [17.5, 6.5, 2], role: 'accent' },
+    ],
+  },
+  {
+    name: 'chart-candlestick',
+    category: 'charts',
+    tags: ['stocks', 'trading', 'market', 'finance', 'ohlc'],
+    layers: [
+      { poly: '3 3 3 21 21 21' },
+      { rect: [7, 8.5, 4, 6.5, 1] },
+      { line: [9, 5.5, 9, 8.5] },
+      { line: [9, 15, 9, 18] },
+      { rect: [15, 5.5, 4, 8, 1], role: 'accent' },
+      { line: [17, 3, 17, 5.5] },
+      { line: [17, 13.5, 17, 16.5] },
+    ],
+  },
+  {
+    name: 'chart-column-stacked',
+    category: 'charts',
+    tags: ['stacked bar', 'columns', 'graph', 'statistics', 'segments'],
+    layers: [
+      { path: column(4, 3.5, 14, 18, false, true) },
+      { path: column(4, 3.5, 10, 14, true, false), role: 'accent' },
+      { path: column(10.25, 3.5, 11.5, 18, false, true) },
+      { path: column(10.25, 3.5, 4, 11.5, true, false), role: 'accent' },
+      { path: column(16.5, 3.5, 13, 18, false, true) },
+      { path: column(16.5, 3.5, 7, 13, true, false), role: 'accent' },
+      { line: [3, 21, 21, 21] },
+    ],
+  },
+  {
+    name: 'chart-radar',
+    category: 'charts',
+    tags: ['spider', 'web', 'polar', 'skills', 'comparison'],
+    layers: [
+      { path: `M${[0, 72, 144, 216, 288].map((d) => at(12, 12.6, 9, d)).join('L')}Z` },
+      {
+        path: `M${[
+          [0, 5.75],
+          [72, 4.5],
+          [144, 5.5],
+          [216, 2.5],
+          [288, 4],
+        ]
+          .map(([d, r]) => at(12, 12.6, r, d))
+          .join('L')}Z`,
+        role: 'accent',
+      },
+    ],
+  },
+  {
+    name: 'chart-gantt',
+    category: 'charts',
+    tags: ['timeline', 'schedule', 'project', 'roadmap', 'tasks'],
+    layers: [
+      { rect: [6, 4, 7, 3.5, 1.25] },
+      { rect: [9.5, 10.25, 8, 3.5, 1.25], role: 'accent' },
+      { rect: [13, 16.5, 7, 3.5, 1.25] },
+      { line: [3, 3, 3, 21] },
+    ],
+  },
+  {
+    name: 'chart-network',
+    category: 'charts',
+    tags: ['graph', 'nodes', 'connections', 'relationships', 'topology'],
+    layers: [
+      { poly: '3 3 3 21 21 21' },
+      { circle: [8.5, 15, 2] },
+      { circle: [12, 7, 2.25], role: 'accent' },
+      { circle: [17.5, 12.5, 2] },
+      { line: link([8.5, 15, 2], [12, 7, 2.25]) },
+      { line: link([12, 7, 2.25], [17.5, 12.5, 2]) },
+      { line: link([8.5, 15, 2], [17.5, 12.5, 2]) },
+    ],
+  },
+  {
+    name: 'sigma',
+    category: 'charts',
+    tags: ['sum', 'total', 'math', 'formula', 'aggregate'],
+    layers: [{ poly: '17.5 7 17.5 4 6.5 4 12 12 6.5 20 17.5 20 17.5 17' }],
+  },
+  {
+    name: 'funnel',
+    category: 'charts',
+    tags: ['conversion', 'sales', 'pipeline', 'stages', 'leads'],
+    layers: [
+      { path: 'M3 4.5h18l-2 5H5Z' },
+      { path: 'M5 9.5h14l-2 5H7Z', role: 'accent' },
+      { path: 'M7 14.5h10l-2 5H9Z' },
     ],
   },
 ]

@@ -541,6 +541,297 @@ export const interfaceIcons: IconDef[] = [
     tags: ['verified', 'approved', 'certified', 'official', 'trusted'],
     layers: [{ path: scallopPath(12, 12, 8.2, 8, 3.6) }, { poly: '8.75 12 11 14.25 15.5 9.75', role: 'cut' }],
   },
+  // ── Interface: notifications, zoom & pointers ──────────────────────
+  {
+    name: 'bell-off',
+    category: 'interface',
+    tags: ['mute', 'silent', 'notifications off', 'do not disturb'],
+    layers: [
+      { path: 'M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17S6 15 6 9.5Z' },
+      { path: 'M9.8 19.5h4.4a2.2 2.2 0 0 1-4.4 0Z', role: 'accent' },
+      // a closed, zero-area stroke: draws as a line and cuts its own gap in solid
+      { path: 'M4 4 20 20Z', role: 'accent' },
+    ],
+  },
+  {
+    name: 'bell-ring',
+    category: 'interface',
+    tags: ['notification', 'alarm', 'ringing', 'alert', 'reminder'],
+    layers: [
+      { path: 'M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 7 2.5 7h-17S6 15 6 9.5Z' },
+      { path: 'M9.8 19.5h4.4a2.2 2.2 0 0 1-4.4 0Z', role: 'accent' },
+      { path: 'M3.66 6.13A9 9 0 0 1 6.71 2.22', role: 'line' },
+      { path: 'M17.29 2.22A9 9 0 0 1 20.34 6.13', role: 'line' },
+    ],
+  },
+  {
+    name: 'zoom-in',
+    category: 'interface',
+    tags: ['magnify', 'enlarge', 'scale up', 'plus'],
+    layers: [
+      { circle: [11, 11, 7] },
+      { line: [16.2, 16.2, 21, 21] },
+      { line: [11, 8, 11, 14], role: 'cut' },
+      { line: [8, 11, 14, 11], role: 'cut' },
+    ],
+  },
+  {
+    name: 'zoom-out',
+    category: 'interface',
+    tags: ['magnify', 'shrink', 'scale down', 'minus'],
+    layers: [{ circle: [11, 11, 7] }, { line: [16.2, 16.2, 21, 21] }, { line: [8, 11, 14, 11], role: 'cut' }],
+  },
+  {
+    name: 'mouse-pointer',
+    category: 'interface',
+    tags: ['cursor', 'arrow', 'click', 'select'],
+    layers: [{ path: 'M4.5 4.5 10.8 19.5l2.3-6.4 6.4-2.3Z' }, { line: [14, 14, 19.5, 19.5] }],
+  },
+  {
+    name: 'crop',
+    category: 'interface',
+    tags: ['trim', 'cut', 'resize', 'frame', 'image'],
+    layers: [
+      { path: 'M6 2.5V16a2 2 0 0 0 2 2h13.5', role: 'line' },
+      { path: 'M2.5 6H16a2 2 0 0 1 2 2v13.5', role: 'line' },
+    ],
+  },
+  // ── Interface: layout ──────────────────────────────────────────────
+  {
+    name: 'sidebar',
+    category: 'interface',
+    tags: ['panel', 'drawer', 'navigation', 'layout', 'window'],
+    layers: [
+      { path: 'M9 4.5h9.5A2.5 2.5 0 0 1 21 7v10a2.5 2.5 0 0 1-2.5 2.5H9Z' },
+      { path: 'M9 4.5H5.5A2.5 2.5 0 0 0 3 7v10a2.5 2.5 0 0 0 2.5 2.5H9Z', role: 'accent' },
+    ],
+  },
+  {
+    name: 'columns',
+    category: 'interface',
+    tags: ['layout', 'split', 'panes', 'two columns', 'side by side'],
+    layers: [
+      { path: 'M12 3.5h6A2.5 2.5 0 0 1 20.5 6v12a2.5 2.5 0 0 1-2.5 2.5h-6Z' },
+      { path: 'M12 3.5H6A2.5 2.5 0 0 0 3.5 6v12A2.5 2.5 0 0 0 6 20.5h6Z', role: 'accent' },
+    ],
+  },
+  {
+    name: 'table',
+    category: 'interface',
+    tags: ['spreadsheet', 'grid', 'rows', 'cells', 'data'],
+    layers: [
+      { path: 'M3.5 9h17v9a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18Z' },
+      { path: 'M3.5 9V6A2.5 2.5 0 0 1 6 3.5h12A2.5 2.5 0 0 1 20.5 6v3Z', role: 'accent' },
+      { line: [9.5, 11, 9.5, 18.5], role: 'cut' },
+      { line: [5.5, 14.75, 18.5, 14.75], role: 'cut' },
+    ],
+  },
+  // ── Interface: text formatting ─────────────────────────────────────
+  {
+    name: 'align-left',
+    category: 'interface',
+    tags: ['text', 'paragraph', 'left', 'format'],
+    layers: [{ line: [4, 4.5, 20, 4.5] }, { line: [4, 9.5, 14, 9.5] }, { line: [4, 14.5, 20, 14.5] }, { line: [4, 19.5, 14, 19.5] }],
+  },
+  {
+    name: 'align-center',
+    category: 'interface',
+    tags: ['text', 'paragraph', 'center', 'middle', 'format'],
+    layers: [{ line: [4, 4.5, 20, 4.5] }, { line: [7, 9.5, 17, 9.5] }, { line: [4, 14.5, 20, 14.5] }, { line: [7, 19.5, 17, 19.5] }],
+  },
+  {
+    name: 'align-right',
+    category: 'interface',
+    tags: ['text', 'paragraph', 'right', 'format'],
+    layers: [{ line: [4, 4.5, 20, 4.5] }, { line: [10, 9.5, 20, 9.5] }, { line: [4, 14.5, 20, 14.5] }, { line: [10, 19.5, 20, 19.5] }],
+  },
+  {
+    name: 'align-justify',
+    category: 'interface',
+    tags: ['text', 'paragraph', 'justified', 'block', 'format'],
+    layers: [{ line: [4, 4.5, 20, 4.5] }, { line: [4, 9.5, 20, 9.5] }, { line: [4, 14.5, 20, 14.5] }, { line: [4, 19.5, 20, 19.5] }],
+  },
+  {
+    name: 'bold',
+    category: 'interface',
+    tags: ['text', 'strong', 'weight', 'format', 'font'],
+    layers: [{ path: 'M6.5 12h7a4.25 4.25 0 0 1 0 8.5h-7v-17h6a4.25 4.25 0 0 1 0 8.5', role: 'line' }],
+  },
+  {
+    name: 'italic',
+    category: 'interface',
+    tags: ['text', 'slanted', 'oblique', 'emphasis', 'format'],
+    layers: [{ line: [10, 4, 19, 4] }, { line: [5, 20, 14, 20] }, { line: [15, 4, 9, 20] }],
+  },
+  {
+    name: 'underline',
+    category: 'interface',
+    tags: ['text', 'underscore', 'format', 'font'],
+    layers: [{ path: 'M7 3.5v7a5 5 0 0 0 10 0v-7', role: 'line' }, { line: [5, 20.5, 19, 20.5] }],
+  },
+  {
+    name: 'strikethrough',
+    category: 'interface',
+    tags: ['text', 'strike', 'cross out', 'delete', 'format'],
+    layers: [
+      { path: 'M16.5 6c-.7-1.2-2.2-2-4.3-2-2.8 0-4.7 1.5-4.7 3.6 0 .8.3 1.4.8 1.9', role: 'line' },
+      { line: [4, 12, 20, 12] },
+      { path: 'M15.6 14.5c.6.6.9 1.3.9 2.1 0 2.2-2.1 3.4-4.7 3.4-2.2 0-3.8-.8-4.6-2.2', role: 'line' },
+    ],
+  },
+  {
+    name: 'type',
+    category: 'interface',
+    tags: ['text', 'font', 'typography', 'letter'],
+    layers: [{ poly: '4.5 7 4.5 4 19.5 4 19.5 7' }, { line: [12, 4, 12, 20] }, { line: [9, 20, 15, 20] }],
+  },
+  {
+    name: 'heading',
+    category: 'interface',
+    tags: ['title', 'header', 'text', 'h1', 'format'],
+    layers: [{ line: [6, 4, 6, 20] }, { line: [18, 4, 18, 20] }, { line: [6, 12, 18, 12] }],
+  },
+  {
+    name: 'list-ordered',
+    category: 'interface',
+    tags: ['numbered', 'ordered', 'steps', 'sequence', 'list'],
+    layers: [
+      { poly: '4 5 6 3.5 6 9.5' },
+      { path: 'M4 16.25a2 2 0 0 1 4 0c0 1.75-4 2.25-4 4.25h4', role: 'line' },
+      { line: [11, 6.5, 20.5, 6.5] },
+      { line: [11, 12, 20.5, 12] },
+      { line: [11, 17.5, 20.5, 17.5] },
+    ],
+  },
+  {
+    name: 'list-checks',
+    category: 'interface',
+    tags: ['todo', 'checklist', 'tasks', 'done', 'list'],
+    layers: [
+      { poly: '3.5 6 5.5 8 9 4.5' },
+      { poly: '3.5 18 5.5 20 9 16.5' },
+      { line: [12.5, 6, 20.5, 6] },
+      { line: [12.5, 12, 20.5, 12] },
+      { line: [12.5, 18, 20.5, 18] },
+    ],
+  },
+  {
+    name: 'quote',
+    category: 'interface',
+    tags: ['blockquote', 'citation', 'testimonial', 'quotation'],
+    layers: [
+      { circle: [7.5, 15, 3], role: 'accent' },
+      { path: 'M4.5 15C4.5 10.5 6 7.5 9.5 6', role: 'line' },
+      { circle: [16.5, 15, 3], role: 'accent' },
+      { path: 'M13.5 15c0-4.5 1.5-7.5 5-9', role: 'line' },
+    ],
+  },
+  // ── Interface: states & controls ───────────────────────────────────
+  {
+    name: 'loader',
+    category: 'interface',
+    tags: ['loading', 'spinner', 'progress', 'wait', 'busy'],
+    layers: [
+      { line: [12, 7.5, 12, 3.5] },
+      { line: [15.18, 8.82, 18.01, 5.99] },
+      { line: [16.5, 12, 20.5, 12] },
+      { line: [15.18, 15.18, 18.01, 18.01] },
+      { line: [12, 16.5, 12, 20.5] },
+      { line: [8.82, 15.18, 5.99, 18.01] },
+      { line: [7.5, 12, 3.5, 12] },
+      { line: [8.82, 8.82, 5.99, 5.99] },
+    ],
+  },
+  {
+    name: 'circle-dashed',
+    category: 'interface',
+    tags: ['draft', 'pending', 'placeholder', 'incomplete', 'dotted'],
+    layers: [
+      {
+        path: 'M10.67 3.1A9 9 0 0 1 13.33 3.1M17.35 4.77A9 9 0 0 1 19.23 6.65M20.9 10.67A9 9 0 0 1 20.9 13.33M19.23 17.35A9 9 0 0 1 17.35 19.23M13.33 20.9A9 9 0 0 1 10.67 20.9M6.65 19.23A9 9 0 0 1 4.77 17.35M3.1 13.33A9 9 0 0 1 3.1 10.67M4.77 6.65A9 9 0 0 1 6.65 4.77',
+        role: 'line',
+      },
+    ],
+  },
+  {
+    name: 'square-check',
+    category: 'interface',
+    tags: ['checkbox', 'done', 'checked', 'complete', 'task'],
+    layers: [{ rect: [3.5, 3.5, 17, 17, 2.5] }, { poly: '8 12.2 10.8 15 16 9.5', role: 'cut' }],
+  },
+  {
+    name: 'fingerprint',
+    category: 'interface',
+    tags: ['biometric', 'touch id', 'identity', 'security', 'unlock'],
+    layers: [
+      { path: 'M3.5 15V12a8.5 8.5 0 0 1 14.9-5.6', role: 'line' },
+      { path: 'M20.3 9.8c.1.7.2 1.4.2 2.2v1.5', role: 'line' },
+      { path: 'M6.5 19.5V12a5.5 5.5 0 0 1 11 0v2c0 2.4-.4 4.6-1.2 6.5', role: 'line' },
+      { path: 'M9.5 16.5V12a2.5 2.5 0 0 1 5 0v3c0 2.2-.5 4.2-1.5 6', role: 'line' },
+    ],
+  },
+  {
+    name: 'scan',
+    category: 'interface',
+    tags: ['scanner', 'qr', 'capture', 'focus', 'viewfinder'],
+    layers: [
+      { path: 'M3.5 8.5V6A2.5 2.5 0 0 1 6 3.5h2.5', role: 'line' },
+      { path: 'M15.5 3.5H18A2.5 2.5 0 0 1 20.5 6v2.5', role: 'line' },
+      { path: 'M20.5 15.5V18a2.5 2.5 0 0 1-2.5 2.5h-2.5', role: 'line' },
+      { path: 'M8.5 20.5H6A2.5 2.5 0 0 1 3.5 18v-2.5', role: 'line' },
+      { line: [7.5, 12, 16.5, 12] },
+    ],
+  },
+  {
+    name: 'contrast',
+    category: 'interface',
+    tags: ['brightness', 'theme', 'dark mode', 'display', 'half'],
+    layers: [{ circle: [12, 12, 9] }, { path: 'M12 6.5a5.5 5.5 0 0 1 0 11Z', role: 'accent' }],
+  },
+  {
+    name: 'languages',
+    category: 'interface',
+    tags: ['translate', 'language', 'localization', 'i18n', 'multilingual'],
+    layers: [
+      { line: [3, 6, 12.5, 6] },
+      { line: [7.5, 3.5, 7.5, 6] },
+      { path: 'M10.5 6c-.6 3.6-2.8 6.6-6.5 8.5', role: 'line' },
+      { path: 'M5.5 9c1.2 2.2 3 3.9 5.5 5', role: 'line' },
+      { poly: '12.5 21 16.75 11.5 21 21' },
+      { line: [14.1, 17.5, 19.4, 17.5] },
+    ],
+  },
+  // ── Interface: tools ───────────────────────────────────────────────
+  {
+    name: 'eraser',
+    category: 'interface',
+    tags: ['erase', 'rubber', 'clear', 'remove', 'delete'],
+    layers: [
+      { path: 'M7 10.5 11.59 5.91a2 2 0 0 1 2.82 0l3.68 3.68a2 2 0 0 1 0 2.82L13.5 17Z' },
+      { path: 'M4.91 15.41a2 2 0 0 1 0-2.82L7 10.5l6.5 6.5-2.44 2.44a1.5 1.5 0 0 1-2.12 0Z', role: 'accent' },
+      { line: [12.5, 20.5, 20.5, 20.5] },
+    ],
+  },
+  {
+    name: 'highlighter',
+    category: 'interface',
+    tags: ['marker', 'highlight', 'pen', 'annotate', 'emphasis'],
+    layers: [
+      { path: 'M7.63 11.63a1 1 0 0 1 0-1.42l5.3-5.3a2.5 2.5 0 0 1 3.54 0l2.12 2.12a2.5 2.5 0 0 1 0 3.54l-5.3 5.3a1 1 0 0 1-1.42 0Z' },
+      { path: 'M7.98 11.98l3.54 3.54-3.23 1.69a.75.75 0 0 1-.87-.14l-.99-.99a.75.75 0 0 1-.14-.87Z', role: 'accent' },
+      { line: [3.5, 20.5, 12.5, 20.5] },
+    ],
+  },
+  {
+    name: 'pipette',
+    category: 'interface',
+    tags: ['eyedropper', 'color picker', 'sample', 'dropper'],
+    layers: [
+      { path: 'M4.65 18.65a1.5 1.5 0 0 1 0-2.12l6.01-6.02 2.83 2.83-6.02 6.01a1.5 1.5 0 0 1-2.12 0Z' },
+      { line: [9.07, 8.92, 15.08, 14.93] },
+      { path: 'M12.07 9.1a1 1 0 0 1 0-1.41l2.19-2.2a2.9 2.9 0 0 1 4.25 4.25l-2.2 2.19a1 1 0 0 1-1.41 0Z', role: 'accent' },
+    ],
+  },
 ]
 
 /** A rosette: `bumps` outward arcs joining valley points that sit on a circle of radius `r`. */

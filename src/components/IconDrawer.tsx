@@ -1,19 +1,35 @@
-import { useEffect, useState } from 'react'
-import { CATEGORIES, STYLES, STYLE_META, type IconDef } from '@manicule/icons'
+import { useEffect, useMemo, useState } from 'react'
+import { CATEGORIES, icons as ALL, STYLES, STYLE_META, type IconDef } from '@manicule/icons'
 import { Icon } from '@manicule/react'
 import { hoverMotion } from '../lib/motion'
 import { useStudio } from '../lib/studio'
 import { usePrefs } from '../lib/prefs'
-import { downloadPng, downloadSvg, jsxString, pascal, svgString } from '../lib/exporters'
+import { downloadPng, downloadSvg, htmlString, jsxString, pascal, svgString } from '../lib/exporters'
+import { navigate } from '../lib/router'
 import { Code, CopyButton, Glyph } from './ui'
 
 export function IconDrawer({ icon, onClose, onStep }: { icon: IconDef; onClose: () => void; onStep: (d: 1 | -1) => void }) {
   const { prefs, set, ink, accent } = usePrefs()
-  const [tab, setTab] = useState<'react' | 'svg'>('react')
+  const [tab, setTab] = useState<'react' | 'html' | 'svg'>('react')
   const [grid, setGrid] = useState(true)
   const stageMotion = hoverMotion(icon)
   const studio = useStudio()
   const picked = studio.has(icon.name)
+
+  // Related: shares the most tags or the name stem, then same category.
+  const related = useMemo(() => {
+    const tags = new Set([...(icon.tags ?? []), ...icon.name.split('-')])
+    return ALL.filter((i) => i.name !== icon.name)
+      .map((i) => {
+        let score = i.category === icon.category ? 1 : 0
+        for (const t of [...(i.tags ?? []), ...i.name.split('-')]) if (tags.has(t)) score += 3
+        return [i, score] as const
+      })
+      .filter(([, s]) => s > 1)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(([i]) => i)
+  }, [icon])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -107,22 +123,40 @@ export function IconDrawer({ icon, onClose, onStep }: { icon: IconDef; onClose: 
       </div>
 
       <div className="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'react'} className={tab === 'react' ? 'on' : ''} onClick={() => setTab('react')}>
-          React
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'svg'} className={tab === 'svg' ? 'on' : ''} onClick={() => setTab('svg')}>
-          SVG
-        </button>
+        {(['react', 'html', 'svg'] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
+            {{ react: 'React', html: 'Web component', svg: 'SVG' }[t]}
+          </button>
+        ))}
       </div>
-      <Code code={tab === 'react' ? jsxString(icon, prefs) : svgString(icon, prefs, accent)} lang={tab === 'react' ? 'tsx' : 'svg'} />
+      <Code
+        code={tab === 'react' ? jsxString(icon, prefs) : tab === 'html' ? htmlString(icon, prefs) : svgString(icon, prefs, accent)}
+        lang={{ react: 'tsx', html: 'html', svg: 'svg' }[tab]}
+      />
+
+      {related.length ? (
+        <div className="drawer-section">
+          <h3>Related</h3>
+          <div className="related">
+            {related.map((r) => (
+              <a key={r.name} href={`#/icons/${r.name}`} title={r.name} onClick={(e) => (e.preventDefault(), navigate(`#/icons/${r.name}${location.hash.includes('?') ? `?${location.hash.split('?')[1]}` : ''}`, true))}>
+                <Icon icon={r} variant={prefs.style} size={22} {...common} />
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {icon.tags?.length ? (
-        <div className="tags">
-          {icon.tags.map((t) => (
-            <span key={t} className="chip">
-              {t}
-            </span>
-          ))}
+        <div className="drawer-section">
+          <h3>Tags</h3>
+          <div className="tags">
+            {icon.tags.map((t) => (
+              <a key={t} className="chip" href={`#/icons?q=${encodeURIComponent(t)}`}>
+                {t}
+              </a>
+            ))}
+          </div>
         </div>
       ) : null}
     </aside>

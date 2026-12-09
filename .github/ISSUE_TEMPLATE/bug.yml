@@ -1,0 +1,21 @@
+name: Bug report
+description: Something renders wrong or a package misbehaves
+labels: ['bug']
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the icon name, style and package, and a screenshot if it's visual.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      render: tsx
+  - type: input
+    id: version
+    attributes:
+      label: Package and version
+      placeholder: '@manicule/react 0.1.0'

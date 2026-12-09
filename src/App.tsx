@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Footer, Header } from './components/Chrome'
+import { NotFound } from './components/NotFound'
+import { Palette } from './components/Palette'
 import { PrefsProvider } from './lib/prefs'
 import { StudioProvider } from './lib/studio'
 import { useRoute } from './lib/router'
-import Docs from './pages/Docs'
 import Home from './pages/Home'
-import Library from './pages/Library'
 
+const Library = lazy(() => import('./pages/Library'))
+const Docs = lazy(() => import('./pages/Docs'))
 const Studio = lazy(() => import('./pages/Studio'))
 
 function Shell() {
@@ -37,16 +39,15 @@ function Shell() {
       </a>
       <Header route={route} />
       <main id="main">
-        {route.page === 'home' && <Home />}
-        {route.page === 'icons' && <Library selected={route.icon} />}
-        {route.page === 'docs' && <Docs />}
-        {route.page === 'studio' && (
-          <Suspense fallback={null}>
-            <Studio focus={route.icon} />
-          </Suspense>
-        )}
+        {route.missing ? <NotFound /> : route.page === 'home' && <Home />}
+        <Suspense fallback={<div className="page-loading" />}>
+          {route.page === 'icons' && <Library selected={route.icon} query={route.query} />}
+          {route.page === 'docs' && <Docs />}
+          {route.page === 'studio' && <Studio focus={route.icon} query={route.query} />}
+        </Suspense>
       </main>
       {route.page !== 'icons' && route.page !== 'studio' && <Footer />}
+      <Palette />
     </>
   )
 }

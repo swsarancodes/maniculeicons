@@ -20,7 +20,7 @@ Everything, including the premium styles, is MIT-licensed.
 | Package           | What it is                                                        |
 |-------------------|-------------------------------------------------------------------|
 | `@manicule/react` | Tree-shakable React components, one per icon                      |
-| `@manicule/icons` | Framework-free core: icon data + SVG renderer (Vue, Svelte, SSR…) |
+| `@manicule/icons` | Framework-free core: icon data, SVG renderer, `<manicule-icon>` web component |
 | `@manicule/svg`   | Plain `.svg` files and `<symbol>` sprites, one folder per style   |
 
 ```bash
@@ -48,6 +48,23 @@ import { getIcon, renderSvg } from '@manicule/icons'
 
 renderSvg(getIcon('camera')!, { style: 'gradient', size: 32 })
 ```
+
+Not using React? The web component works in Vue, Svelte, Astro or plain HTML:
+
+```html
+<script type="module">import '@manicule/icons/element'</script>
+
+<manicule-icon name="bell" variant="glass" size="32"></manicule-icon>
+```
+
+## The site
+
+- **Library**: search every icon, switch styles live, tune size, stroke and
+  color, and copy SVG, JSX or web-component code. Search links are shareable.
+- **Studio**: collect icons, style the whole set or single icons (color,
+  stroke, background plate, motion), undo and redo, share the set as a link,
+  and export SVG, PNG, a sprite, React code or a zip.
+- **⌘K** anywhere: jump to any icon, copy it, or add it to the Studio.
 
 ## How it works
 
@@ -79,8 +96,10 @@ That is the whole trick. Fix a drawing once, and all seven styles are fixed.
 bun install
 bun run dev                 # generates code from icon sources, starts the site
 bun run check               # validates every icon
+bun test                    # renders every icon in every style
 bun run sheet -- --names camera,heart --scale 3   # contact sheet PNG, all styles
 bun run build:packages      # builds packages/*/dist
+bun run og                  # regenerates the social preview image
 ```
 
 Repository layout:
@@ -97,9 +116,11 @@ docs/DRAWING-ICONS.md          how to draw an icon
 
 ## Contributing an icon
 
-Read [docs/DRAWING-ICONS.md](docs/DRAWING-ICONS.md), add your icon to the right
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and
+[docs/DRAWING-ICONS.md](docs/DRAWING-ICONS.md), add your icon to the right
 category file, check it in every style with the contact sheet, run
-`bun run check`, and open a pull request.
+`bun run check && bun test`, and open a pull request. Want an icon you can't
+draw? Open an icon request.
 
 ## License
 

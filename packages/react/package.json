@@ -1,7 +1,7 @@
 {
   "name": "@manicule/react",
   "version": "0.1.0",
-  "description": "Manicule Icons for React \u2014 tree-shakable components in seven styles: outline, solid, duotone, bulk, gradient, glass, animated.",
+  "description": "Manicule Icons for React — tree-shakable components in seven styles: outline, solid, duotone, bulk, gradient, glass, animated.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -19,7 +19,8 @@
   },
   "files": [
     "LICENSE",
-    "dist"
+    "dist",
+    "README.md"
   ],
   "keywords": [
     "icons",

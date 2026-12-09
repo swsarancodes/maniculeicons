@@ -11,7 +11,10 @@
     "build": "bun scripts/build.ts && tsc -b && vite build",
     "build:packages": "bun scripts/build.ts && bun scripts/build-packages.ts",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "og": "bun scripts/og.ts",
+    "test": "bun test",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "gsap": "^3.15.1",

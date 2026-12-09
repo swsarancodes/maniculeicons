@@ -1,9 +1,10 @@
-import { getIcon, STYLES, STYLE_META, type IconDef, type IconStyle } from '@manicule/icons'
+import { getIcon, icons as ALL, STYLES, STYLE_META, type IconDef, type IconStyle } from '@manicule/icons'
 import { Icon } from '@manicule/react'
 import { GITHUB_URL } from '../components/Chrome'
 import { Anatomy } from '../components/Anatomy'
 import { LensHero } from '../components/LensHero'
-import { Code, RegMarks } from '../components/ui'
+import { Code, CopyButton, Glyph, RegMarks } from '../components/ui'
+import { openPalette } from '../components/Palette'
 import { hoverMotion } from '../lib/motion'
 import { usePrefs } from '../lib/prefs'
 import { href, navigate } from '../lib/router'
@@ -124,29 +125,73 @@ function StudioPromo() {
   )
 }
 
-const SAMPLE = `import { BellIcon, CameraIcon } from '@manicule/react'
+const SAMPLES = {
+  react: {
+    lang: 'tsx',
+    code: `import { BellIcon, CameraIcon } from '@manicule/react'
 
 <CameraIcon variant="duotone" />
 <BellIcon variant="glass" />
-<BellIcon variant="animated" />`
+<BellIcon variant="animated" />`,
+  },
+  html: {
+    lang: 'html',
+    code: `<script type="module">
+  import '@manicule/icons/element'
+</script>
+
+<manicule-icon name="camera" variant="duotone"></manicule-icon>
+<manicule-icon name="bell" variant="glass"></manicule-icon>
+<manicule-icon name="bell" variant="animated"></manicule-icon>`,
+  },
+  svg: {
+    lang: 'html',
+    code: `<!-- one sprite per style, from @manicule/svg -->
+<svg width="24" height="24">
+  <use href="sprite-duotone.svg#camera" />
+</svg>`,
+  },
+  core: {
+    lang: 'ts',
+    code: `import { getIcon, renderSvg } from '@manicule/icons'
+
+const svg = renderSvg(getIcon('bell')!, {
+  style: 'glass',
+  size: 32,
+})`,
+  },
+} as const
+type SampleKey = keyof typeof SAMPLES
+const SAMPLE_LABEL: Record<SampleKey, string> = { react: 'React', html: 'Web component', svg: 'SVG sprite', core: 'Core' }
 
 function Use() {
   const { ink, accent } = usePrefs()
+  const [tab, setTab] = useState<SampleKey>('react')
   const cam = getIcon('camera')!
   const bell = getIcon('bell')!
   return (
     <section className="section pair" id="packages">
       <div>
         <h2 className="section-title">Use it anywhere</h2>
-        <p className="section-lede">One component per icon, typed and tree-shakable — import three icons and ship three. No React? Every style also ships as plain SVG files and sprites.</p>
+        <p className="section-lede">
+          One component per icon, typed and tree-shakable — import three icons and ship three. Not on React? Drop in the web component, or use
+          the plain SVG files and sprites.
+        </p>
         <ul className="facts">
           <li><b>@manicule/react</b> components with a shared provider</li>
+          <li><b>@manicule/icons</b> drawings, renderer and a {'<manicule-icon>'} element for Vue, Svelte and HTML</li>
           <li><b>@manicule/svg</b> files and sprites for any stack</li>
-          <li><b>@manicule/icons</b> the raw drawings and renderer</li>
         </ul>
       </div>
       <div className="pair-body">
-        <Code code={SAMPLE} lang="tsx" />
+        <div className="tabs" role="tablist" aria-label="Framework">
+          {(Object.keys(SAMPLES) as SampleKey[]).map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+              {SAMPLE_LABEL[k]}
+            </button>
+          ))}
+        </div>
+        <Code code={SAMPLES[tab].code} lang={SAMPLES[tab].lang} />
         <div className="render-row">
           <Icon icon={cam} variant="duotone" size={32} color={ink} />
           <Icon icon={bell} variant="glass" size={32} color={ink} secondaryColor={accent} />
@@ -189,6 +234,56 @@ function Draw() {
   )
 }
 
+const MARQUEE_STYLES: IconStyle[] = ['outline', 'duotone', 'glass', 'solid', 'gradient', 'bulk']
+
+/** Two rows drifting in opposite directions: the whole set, in every style. */
+function Finale() {
+  const { ink, accent } = usePrefs()
+  const pick = (offset: number) => ALL.filter((_, i) => i % 5 === offset).slice(0, 28)
+  const rows = [pick(1), pick(3)]
+  return (
+    <section className="finale" aria-labelledby="finale-title">
+      <div className="finale-rows" aria-hidden="true">
+        {rows.map((row, r) => (
+          <div key={r} className={`marquee${r % 2 ? ' rev' : ''}`}>
+            {[0, 1].map((dup) => (
+              <div key={dup} className="marquee-track">
+                {row.map((icon, i) => (
+                  <span key={icon.name} className="marquee-cell" {...hoverMotion(icon)}>
+                    <Icon icon={icon} variant={MARQUEE_STYLES[(i + r * 2) % MARQUEE_STYLES.length]} size={30} color={ink} secondaryColor={accent} />
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="finale-copy">
+        <h2 id="finale-title" className="section-title">
+          {ALL.length} icons, seven styles,
+          <br />
+          no license fees
+        </h2>
+        <p className="section-lede">MIT for everything, the premium styles included. Use them in products, client work and templates without attribution.</p>
+        <div className="finale-actions">
+          <a className="btn primary lg" href={href('icons')}>
+            Browse icons
+          </a>
+          <button type="button" className="btn ghost lg" onClick={() => openPalette()}>
+            <Glyph name="search" size={16} />
+            Search
+            <kbd>⌘K</kbd>
+          </button>
+          <div className="finale-install">
+            <code>npm i @manicule/react</code>
+            <CopyButton text="npm i @manicule/react" label="Copy" className="btn ghost sm" />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   return (
     <>
@@ -198,6 +293,7 @@ export default function Home() {
       <StudioPromo />
       <Use />
       <Draw />
+      <Finale />
     </>
   )
 }

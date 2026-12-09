@@ -1,0 +1,32 @@
+name: Icon request
+description: Ask for an icon that isn't in the set yet
+title: 'Icon request: '
+labels: ['icon request']
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Icon name
+      description: A short kebab-case name, the way you'd search for it.
+      placeholder: cloud-sync
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Where would you use it?
+      description: The screen or feature it's for helps us pick the right metaphor.
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: Search words
+      description: Other words people might type to find it.
+      placeholder: sync, upload, backup
+  - type: checkboxes
+    id: draw
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to draw this one myself (see docs/DRAWING-ICONS.md)

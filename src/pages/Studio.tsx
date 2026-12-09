@@ -3,11 +3,12 @@ import { AnimatePresence, motion } from 'motion/react'
 import { getIcon, icons as ALL, nodeToString, STYLES, STYLE_META, type IconDef, type IconStyle } from '@manicule/icons'
 import { Code, CopyButton, Glyph, RegMarks } from '../components/ui'
 import { playMotion } from '../lib/motion'
-import { href, navigate } from '../lib/router'
+import { href, navigate, setQuery } from '../lib/router'
 import { searchIcons } from '../lib/search'
 import {
   composeNode,
   composeSvg,
+  decodeShare,
   DEFAULT_LOOK,
   fileName,
   pngBlob,
@@ -187,8 +188,18 @@ function Empty() {
   )
 }
 
-export default function Studio({ focus: focusParam }: { focus?: string }) {
+export default function Studio({ focus: focusParam, query }: { focus?: string; query: URLSearchParams }) {
   const st = useStudio()
+  const share = query.get('share')
+  const loaded = useRef<string | null>(null)
+  useEffect(() => {
+    if (!share || loaded.current === share) return
+    loaded.current = share
+    const next = decodeShare(share)
+    if (next) st.replace(next)
+    setQuery({ share: null })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [share])
   const { icons, look, overrides, lookFor, setLook, setOverride, remove, add } = st
   const [scope, setScope] = useState<'set' | 'icon'>('set')
   const [bg, setBg] = useState<Bg>('paper')
@@ -218,6 +229,12 @@ export default function Studio({ focus: focusParam }: { focus?: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest('input, textarea, select')) return
+      if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
+        e.preventDefault()
+        if (e.key.toLowerCase() === 'y' || e.shiftKey) st.redo()
+        else st.undo()
+        return
+      }
       if (!focused) return
       const i = icons.findIndex((x) => x.name === focused.name)
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -331,14 +348,23 @@ export default function Studio({ focus: focusParam }: { focus?: string }) {
           <button type="button" className={`chip${keylines ? ' on' : ''}`} onClick={() => setKeylines(!keylines)}>
             <Glyph name="grid" size={14} /> Keylines
           </button>
+          <div className="st-history" role="group" aria-label="History">
+            <button type="button" className="icon-btn" onClick={st.undo} disabled={!st.canUndo} aria-label="Undo" title="Undo (⌘Z)">
+              <Glyph name="undo" size={16} />
+            </button>
+            <button type="button" className="icon-btn" onClick={st.redo} disabled={!st.canRedo} aria-label="Redo" title="Redo (⌘⇧Z)">
+              <Glyph name="redo" size={16} />
+            </button>
+          </div>
           <span className="st-toolbar-gap" />
           <span className="muted st-kbd-hint">
             <kbd>←</kbd>
             <kbd>→</kbd> switch · <kbd>Space</kbd> play
           </span>
           <button type="button" className="btn sm" onClick={playAll}>
-            <Glyph name="play" size={14} /> Play motion
+            <Glyph name="play" size={14} /> Play
           </button>
+          <CopyButton text={st.shareUrl} label="Share link" className="btn sm" />
         </div>
 
         <div ref={stage} className={`st-stage bg-${bg}`} onPointerEnter={() => playMotion(stage.current?.querySelector('.st-art svg'), focused)}>
@@ -493,7 +519,7 @@ export default function Studio({ focus: focusParam }: { focus?: string }) {
           <div className="st-export-row">
             {format !== 'png' && <CopyButton className="btn" label="Copy" text={copyValue} />}
             <button type="button" className="btn" onClick={exportOne}>
-              <Glyph name="download" size={15} /> {focused.name}
+              <Glyph name="download" size={15} /> {focused.name}.{format === 'jsx' ? 'tsx' : format}
             </button>
           </div>
           <button type="button" className="btn primary st-export-all" onClick={exportAll} disabled={busy}>

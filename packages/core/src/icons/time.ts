@@ -11,6 +11,18 @@ const CALENDAR: Layer[] = [
 /** A round dot punched out of a filled base. */
 const dot = (x: number, y: number): Layer => ({ line: [x, y, x, y], role: 'cut' })
 
+/**
+ * The calendar body with its bottom-right corner given over to a round badge
+ * (centre 17 17.5, r 4.5): the outline closes along the badge's circle.
+ */
+const CALENDAR_BADGED: Layer[] = [
+  { path: 'M6 5h12a2.5 2.5 0 0 1 2.5 2.5v7.17A4.5 4.5 0 1 0 14.17 21H6a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 6 5Z' },
+  ...CALENDAR.slice(1),
+]
+
+/** The slash every "-off" icon shares: a closed, zero-area stroke that cuts its own gap in solid. */
+const SLASH: Layer = { path: 'M3 3 21 21Z', role: 'accent' }
+
 export const timeIcons: IconDef[] = [
   {
     name: 'clock',
@@ -100,6 +112,86 @@ export const timeIcons: IconDef[] = [
       dot(8, 17.5),
       dot(12, 17.5),
       { rect: [15, 16.5, 2, 2, 0.75], role: 'accent' },
+    ],
+  },
+  {
+    name: 'calendar-x',
+    category: 'time',
+    tags: ['cancel event', 'remove date', 'unavailable', 'declined', 'busy'],
+    layers: [...CALENDAR, { line: [9.75, 13.25, 14.25, 17.75], role: 'cut' }, { line: [14.25, 13.25, 9.75, 17.75], role: 'cut' }],
+  },
+  {
+    name: 'calendar-clock',
+    category: 'time',
+    tags: ['schedule', 'appointment', 'deadline', 'reminder', 'time'],
+    layers: [
+      ...CALENDAR_BADGED,
+      { circle: [17, 17.5, 4.5], role: 'accent' },
+      { poly: '17 15.5 17 17.5 18.5 18.5', role: 'cut' },
+    ],
+  },
+  {
+    name: 'calendar-range',
+    category: 'time',
+    tags: ['date range', 'period', 'duration', 'booking', 'span'],
+    layers: [
+      ...CALENDAR,
+      dot(8, 13.5),
+      { line: [12, 13.5, 16, 13.5], role: 'cut' },
+      { line: [8, 17.5, 12, 17.5], role: 'cut' },
+      dot(16, 17.5),
+    ],
+  },
+  {
+    name: 'calendar-heart',
+    category: 'time',
+    tags: ['anniversary', 'date night', 'wedding', 'valentine', 'favorite'],
+    layers: [
+      ...CALENDAR,
+      {
+        path: 'M12 18.5S8.85 16.72 8.85 14.58A1.68 1.68 0 0 1 10.53 12.9c.63 0 1.16.32 1.47.84.32-.53.84-.84 1.47-.84a1.68 1.68 0 0 1 1.68 1.68c0 2.14-3.15 3.92-3.15 3.92Z',
+        role: 'accent',
+      },
+    ],
+  },
+  {
+    name: 'calendar-minus',
+    category: 'time',
+    tags: ['remove event', 'delete date', 'cancel', 'subtract'],
+    layers: [...CALENDAR, { line: [9.5, 15.5, 14.5, 15.5], role: 'cut' }],
+  },
+  {
+    name: 'clock-alert',
+    category: 'time',
+    tags: ['overdue', 'late', 'deadline', 'warning', 'expired'],
+    layers: [
+      { circle: [10, 12, 8] },
+      { poly: '10 7.5 10 12 13 13.75', role: 'cut' },
+      { path: 'M21 7 21 14Z', role: 'accent' },
+      { path: 'M21 17.5 21 17.51Z', role: 'accent' },
+    ],
+  },
+  {
+    name: 'alarm-clock-off',
+    category: 'time',
+    tags: ['alarm off', 'snooze', 'silent', 'disabled', 'no alarm'],
+    layers: [
+      // The slash takes the place of the left bell and the right leg, which it would run along.
+      { circle: [12, 13.5, 7] },
+      { path: 'M15 2.5A5 5 0 0 1 21.5 9Z', role: 'accent' },
+      { line: [7.05, 18.45, 5.25, 20.25] },
+      SLASH,
+    ],
+  },
+  {
+    name: 'timer-off',
+    category: 'time',
+    tags: ['stop', 'countdown off', 'disabled', 'cancel', 'paused'],
+    layers: [
+      { circle: [12, 13.5, 7.5] },
+      { line: [10, 2.5, 14, 2.5] },
+      { line: [12, 2.5, 12, 6] },
+      SLASH,
     ],
   },
 ]

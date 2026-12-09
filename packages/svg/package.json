@@ -12,7 +12,8 @@
     "glass",
     "animated",
     "sprite-*.svg",
-    "LICENSE"
+    "LICENSE",
+    "README.md"
   ],
   "repository": {
     "type": "git",

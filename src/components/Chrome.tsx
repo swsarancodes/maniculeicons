@@ -1,9 +1,10 @@
-import { getIcon } from '@manicule/icons'
+import { getIcon, icons } from '@manicule/icons'
 import { Icon } from '@manicule/react'
 import { usePrefs } from '../lib/prefs'
 import { useStudio } from '../lib/studio'
 import { href, type Route } from '../lib/router'
 import { Glyph } from './ui'
+import { openPalette } from './Palette'
 
 export const GITHUB_URL = 'https://github.com/manicule/maniculeicons'
 
@@ -41,6 +42,11 @@ export function Header({ route }: { route: Route }) {
           </a>
         </nav>
         <div className="topbar-end">
+          <button type="button" className="find-btn" onClick={() => openPalette()} aria-label="Search icons (⌘K)">
+            <Glyph name="search" size={16} />
+            <span className="hide-sm">Search</span>
+            <kbd className="hide-sm">⌘K</kbd>
+          </button>
           <button
             type="button"
             className="icon-btn"
@@ -55,25 +61,59 @@ export function Header({ route }: { route: Route }) {
   )
 }
 
+const FOOTER: { title: string; links: { label: string; to: string; ext?: boolean }[] }[] = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Icons', to: href('icons') },
+      { label: 'Studio', to: href('studio') },
+      { label: 'Styles', to: '#/styles' },
+    ],
+  },
+  {
+    title: 'Developers',
+    links: [
+      { label: 'Docs', to: href('docs') },
+      { label: 'React', to: '#/docs#react' },
+      { label: 'Web component', to: '#/docs#web-component' },
+      { label: 'SVG & sprites', to: '#/docs#svg' },
+    ],
+  },
+  {
+    title: 'Community',
+    links: [
+      { label: 'GitHub', to: GITHUB_URL, ext: true },
+      { label: 'Request an icon', to: `${GITHUB_URL}/issues/new?template=icon-request.yml`, ext: true },
+      { label: 'Drawing guide', to: `${GITHUB_URL}/blob/main/docs/DRAWING-ICONS.md`, ext: true },
+      { label: 'Changelog', to: `${GITHUB_URL}/blob/main/CHANGELOG.md`, ext: true },
+    ],
+  },
+]
+
 export function Footer() {
   return (
     <footer className="footer">
       <div className="footer-in">
         <div className="footer-brand">
           <Logo />
-          <p>Open-source icons drawn once on a 24px grid and rendered in seven styles. Free for personal and commercial use.</p>
+          <p>{icons.length} open-source icons drawn once on a 24px grid and rendered in seven styles. Free for personal and commercial use.</p>
         </div>
-        <nav>
-          <a href={href('icons')}>Icons</a>
-          <a href={href('studio')}>Studio</a>
-          <a href={href('docs')}>Docs</a>
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          <a href={`${GITHUB_URL}/blob/main/LICENSE`} target="_blank" rel="noreferrer">
-            MIT License
-          </a>
-        </nav>
+        <div className="footer-cols">
+          {FOOTER.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h3>{col.title}</h3>
+              {col.links.map((l) => (
+                <a key={l.label} href={l.to} {...(l.ext ? { target: '_blank', rel: 'noreferrer' } : {})}>
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+          ))}
+        </div>
+      </div>
+      <div className="footer-base">
+        <span>MIT License · No attribution required</span>
+        <span className="mono">v0.1.0</span>
       </div>
     </footer>
   )

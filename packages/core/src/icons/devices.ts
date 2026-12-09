@@ -45,6 +45,35 @@ function brokenArc(cx: number, cy: number, r: number, a0: number, a1: number, sl
 const WIFI = { cx: 12, cy: 19, a: 45 }
 const SLASH = [3.5, 3.5, 20.5, 20.5]
 
+/**
+ * Maps points of an upright drawing (centred on 0,0) onto the grid, turned
+ * `deg` clockwise and moved to (cx, cy). For icons that sit on a diagonal.
+ */
+const turn = (cx: number, cy: number, deg: number) => {
+  const a = (deg * Math.PI) / 180
+  const c = Math.cos(a)
+  const s = Math.sin(a)
+  return (x: number, y: number) => `${r2(cx + x * c - y * s)} ${r2(cy + x * s + y * c)}`
+}
+type Turn = ReturnType<typeof turn>
+/** Closed polygon through local points. */
+const turnedPoly = (T: Turn, pts: number[][]) => 'M' + pts.map(([x, y]) => T(x, y)).join('L') + 'Z'
+
+/** Satellite: body, two solar wings, an antenna and one signal arc; drawn upright, then turned 45°. */
+const SAT = turn(12, 12, 45)
+const SAT_ARC = (() => {
+  const r = 8.5
+  const a = (30 * Math.PI) / 180
+  return `M${SAT(r * Math.sin(a), r * Math.cos(a))}A${r} ${r} 0 0 1 ${SAT(-r * Math.sin(a), r * Math.cos(a))}`
+})()
+
+/** Contactless / NFC wave: a vertical chord at `x` of height `h`, bulging right by `s`. */
+const wave = (x: number, h: number, s: number) => {
+  const half = h / 2
+  const r = r2((s * s + half * half) / (2 * s))
+  return `M${r2(x - s)} ${r2(12 - half)}A${r} ${r} 0 0 1 ${r2(x - s)} ${r2(12 + half)}`
+}
+
 export const devicesIcons: IconDef[] = [
   {
     name: 'laptop',
@@ -273,6 +302,166 @@ export const devicesIcons: IconDef[] = [
       { path: 'M6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01', role: 'cut' },
       { rect: [14, 14, 3, 3, 0.75], role: 'accent' },
       { path: 'M21 14v.01M14 21h.01M17.5 21H21v-3.5', role: 'line' },
+    ],
+  },
+  {
+    name: 'tv',
+    category: 'devices',
+    tags: ['television', 'screen', 'display', 'watch', 'channel'],
+    layers: [
+      { rect: [2.5, 7, 19, 13.5, 2.5] },
+      { rect: [5.5, 10, 13, 7.5, 1], role: 'accent' },
+      { poly: '7.5 2.5 12 7 16.5 2.5' },
+    ],
+  },
+  {
+    name: 'signal',
+    category: 'devices',
+    tags: ['cellular', 'reception', 'bars', 'strength', 'network'],
+    layers: [
+      // closed, zero-area strokes: lines in every style, coloured as accents
+      { path: 'M4.5 20v-3Z', role: 'accent' },
+      { path: 'M9.5 20v-7Z', role: 'accent' },
+      { path: 'M14.5 20V9Z', role: 'accent' },
+      { path: 'M19.5 20V4Z', role: 'accent' },
+    ],
+  },
+  {
+    name: 'cast',
+    category: 'devices',
+    tags: ['chromecast', 'stream', 'screen mirroring', 'tv', 'wireless display'],
+    layers: [
+      { path: 'M3 8.5v-2A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-4', role: 'line' },
+      { path: 'M3 15.5A4.5 4.5 0 0 1 7.5 20', role: 'line' },
+      { path: 'M3 11a9 9 0 0 1 9 9', role: 'line' },
+      { circle: [3, 20, 1], role: 'accent' },
+    ],
+  },
+  {
+    name: 'airplay',
+    category: 'devices',
+    tags: ['stream', 'screen mirroring', 'cast', 'wireless display'],
+    layers: [
+      { path: 'M6 17H5.5A2.5 2.5 0 0 1 3 14.5v-8A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v8a2.5 2.5 0 0 1-2.5 2.5H18', role: 'line' },
+      { path: 'M12 14.5l4.5 6h-9Z', role: 'accent' },
+    ],
+  },
+  {
+    name: 'router',
+    category: 'devices',
+    tags: ['modem', 'wifi', 'internet', 'network', 'hotspot'],
+    layers: [
+      { rect: [2.5, 14, 19, 7, 2.5] },
+      { path: 'M6.5 17.5h.01M10 17.5h.01', role: 'cut' },
+      { line: [16, 14, 16, 11] },
+      { path: arc(16, 11, 4, -45, 45), role: 'line' },
+      { path: arc(16, 11, 8, -45, 45), role: 'line' },
+    ],
+  },
+  {
+    name: 'headset',
+    category: 'devices',
+    tags: ['headphones', 'microphone', 'support', 'call center', 'gaming'],
+    layers: [
+      { path: 'M3.5 14V12a8.5 8.5 0 0 1 17 0v2', role: 'line' },
+      { rect: [3.5, 11.5, 5, 6.5, 2], role: 'accent' },
+      { rect: [15.5, 11.5, 5, 6.5, 2], role: 'accent' },
+      { path: 'M18 18v.5a3 3 0 0 1-3 3h-3', role: 'line' },
+    ],
+  },
+  {
+    name: 'webcam',
+    category: 'devices',
+    tags: ['camera', 'video call', 'stream', 'meeting', 'video'],
+    layers: [
+      { circle: [12, 10, 7.5] },
+      { circle: [12, 10, 3], role: 'accent' },
+      { path: 'M12 17.5V21M8 21h8', role: 'line' },
+    ],
+  },
+  {
+    name: 'sim-card',
+    category: 'devices',
+    tags: ['mobile', 'cellular', 'chip', 'carrier', 'esim'],
+    layers: [
+      {
+        path: 'M4.5 5A2.5 2.5 0 0 1 7 2.5h6.8a2 2 0 0 1 1.4.6l3.7 3.7a2 2 0 0 1 .6 1.4V19a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19Z',
+      },
+      { rect: [8, 10, 8, 8, 1.5], role: 'accent' },
+      { path: 'M8 14h8M12 10v8', role: 'cut' },
+    ],
+  },
+  {
+    name: 'nfc',
+    category: 'devices',
+    tags: ['contactless', 'tap', 'payment', 'wireless', 'rfid'],
+    layers: [
+      { path: wave(6.5, 7, 1), role: 'line' },
+      { path: wave(10.5, 11, 1.5), role: 'line' },
+      { path: wave(14.5, 15, 2.1), role: 'line' },
+      { path: wave(18.5, 19, 2.7), role: 'line' },
+    ],
+  },
+  {
+    name: 'memory-stick',
+    category: 'devices',
+    tags: ['ram', 'memory', 'hardware', 'module', 'dimm'],
+    layers: [
+      { rect: [2.5, 5, 19, 11, 2] },
+      { rect: [5.5, 8, 5, 5, 1], role: 'accent' },
+      { rect: [13.5, 8, 5, 5, 1], role: 'accent' },
+      { path: 'M5.5 16v3M9.5 16v3M14.5 16v3M18.5 16v3', role: 'line' },
+    ],
+  },
+  {
+    name: 'battery-low',
+    category: 'devices',
+    tags: ['power', 'empty', 'low power', 'drained', 'level'],
+    layers: [
+      { rect: [2.5, 7, 16.5, 10, 2.5] },
+      { rect: [5.5, 10, 2, 4, 1], role: 'accent' },
+      { line: [21.5, 10.5, 21.5, 13.5] },
+    ],
+  },
+  {
+    name: 'satellite',
+    category: 'devices',
+    tags: ['space', 'orbit', 'gps', 'broadcast', 'signal'],
+    layers: [
+      { path: turnedPoly(SAT, [[-9.5, -3], [-3, -3], [-3, 3], [-9.5, 3]]) },
+      { path: turnedPoly(SAT, [[3, -3], [9.5, -3], [9.5, 3], [3, 3]]) },
+      { path: turnedPoly(SAT, [[-3, -4], [3, -4], [3, 4], [-3, 4]]), role: 'accent' },
+      { path: `M${SAT(-6.25, -3)}L${SAT(-6.25, 3)}M${SAT(6.25, -3)}L${SAT(6.25, 3)}`, role: 'cut' },
+      { path: `M${SAT(0, -4)}L${SAT(0, -7)}`, role: 'line' },
+      { path: SAT_ARC, role: 'line' },
+    ],
+  },
+  {
+    name: 'radio-tower',
+    category: 'devices',
+    tags: ['broadcast', 'antenna', 'transmitter', 'signal', 'station'],
+    layers: [
+      { circle: [12, 9, 1.5], role: 'accent' },
+      { path: arc(12, 9, 5, 45, 135), role: 'line' },
+      { path: arc(12, 9, 5, 225, 315), role: 'line' },
+      { path: arc(12, 9, 9.5, 45, 135), role: 'line' },
+      { path: arc(12, 9, 9.5, 225, 315), role: 'line' },
+      { poly: '7.5 21.5 12 12.5 16.5 21.5' },
+      { line: [9.5, 17.5, 14.5, 17.5] },
+    ],
+  },
+  {
+    name: 'projector',
+    category: 'devices',
+    tags: ['presentation', 'beamer', 'cinema', 'slides', 'movie'],
+    layers: [
+      {
+        path: 'M12.16 11H19a2.5 2.5 0 0 1 2.5 2.5v3A2.5 2.5 0 0 1 19 19H5a2.5 2.5 0 0 1-2.5-2.5v-3A2.5 2.5 0 0 1 5 11h.84A3.5 3.5 0 1 0 12.16 11Z',
+      },
+      { circle: [9, 12.5, 3.5], role: 'accent' },
+      { line: [15.5, 15, 18.5, 15], role: 'cut' },
+      { path: 'M9 3v2.5M4.05 7.55 2.6 6.1M13.95 7.55 15.4 6.1', role: 'line' },
+      { path: 'M6 19v2M18 19v2', role: 'line' },
     ],
   },
 ]

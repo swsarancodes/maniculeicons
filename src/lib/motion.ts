@@ -198,6 +198,46 @@ const PRESETS: Record<string, Preset> = {
   'rotate-cw': spin(360, 0.9),
   'rotate-ccw': spin(-360, 0.9),
   repeat: spin(180, 0.9),
+  // ── added with the expanded set ──
+  'bell-ring': swing('50% 8%', 18),
+  'bell-off': swing('50% 8%', 8),
+  'refresh-ccw': spin(-360, 0.9),
+  loader: spin(360, 1),
+  'circle-dashed': spin(90, 0.9),
+  contrast: spin(180, 0.9),
+  'sun-moon': spin(45, 0.9),
+  cookie: spin(30, 0.8),
+  earth: spin(30, 0.9),
+  webhook: spin(120, 0.9),
+  'mouse-pointer': nudge(1.5, 1.5),
+  'send-horizontal': fly(8, 0),
+  'plane-takeoff': fly(6, -5),
+  'plane-landing': fly(6, 4),
+  'message-heart': beat,
+  'calendar-heart': beat,
+  'heart-handshake': beat,
+  brain: beat,
+  locate: beat,
+  'radio-tower': beat,
+  'battery-low': blink(),
+  lamp: blink(),
+  'party-popper': swing('20% 90%', 12),
+  tornado: swing('50% 100%', 10),
+  sailboat: swing('50% 90%', 8),
+  candle: swing('50% 90%', 6),
+  'ice-cream': swing('50% 95%', 8),
+  beer: swing('50% 95%', 10),
+  guitar: swing('50% 90%', 8),
+  'test-tube': swing('50% 10%', 10),
+  scale: swing('50% 20%', 10),
+  drum: shake,
+  'traffic-cone': shake,
+  balloon: float,
+  waves: float,
+  fish: nudge(2, 0),
+  scooter: nudge(2, 0),
+  tram: nudge(2, 0),
+  caravan: nudge(2, 0),
   undo: nudge(-2.5, 0),
   redo: nudge(2.5, 0),
   download: nudge(0, 2.5, [1, 2]),
@@ -316,13 +356,16 @@ const DIRS: Record<string, [number, number]> = {
   'up-right': [0.75, -0.75],
   'down-left': [-0.75, 0.75],
   'down-right': [0.75, 0.75],
+  'up-left': [-0.75, -0.75],
 }
 
 function presetFor(icon: IconDef): Preset {
-  const p = PRESETS[icon.name]
+  const p = PRESETS[icon.name] ?? (icon.name.startsWith('zoom-') ? PRESETS.search : undefined)
   if (p) return p
-  // Arrows and chevrons nudge the way they point.
-  const m = icon.name.match(/^(?:arrow|chevrons?|corner-down)-(up-right|down-left|down-right|up|down|left|right)/)
+  // Arrows and chevrons nudge the way they point; corner arrows the way their head points.
+  const m =
+    icon.name.match(/^corner-(?:up|down)-(left|right)$/) ??
+    icon.name.match(/^(?:arrow(?:-big)?|chevrons?)-(up-right|up-left|down-left|down-right|up|down|left|right)/)
   if (m) {
     const [dx, dy] = DIRS[m[1]]
     return nudge(dx * 3, dy * 3)

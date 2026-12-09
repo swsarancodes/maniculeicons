@@ -1,4 +1,4 @@
-import { polygonPath } from '../geometry'
+import { polygonPath, starPath } from '../geometry'
 import type { IconDef, Layer } from '../types'
 
 const r2 = (n: number) => Math.round(n * 100) / 100
@@ -55,6 +55,7 @@ function petals(cx: number, cy: number, n: number, rc: number, R: number): strin
 
 /** Cloud used by the precipitation icons: lifted so there is room underneath. */
 const HIGH_CLOUD = cloud(0.8, 2.8, -2.46)
+
 
 export const weatherIcons: IconDef[] = [
   {
@@ -268,6 +269,116 @@ export const weatherIcons: IconDef[] = [
       { path: 'M12 10.5C12 6 15 3 20 3c0 4.5-3 7.5-8 7.5Z', role: 'accent' },
       { line: [12, 21.5, 12, 10.5] },
       { line: [7.5, 21.5, 16.5, 21.5] },
+    ],
+  },
+  {
+    name: 'cloud-fog',
+    category: 'weather',
+    tags: ['fog', 'mist', 'haze', 'foggy', 'weather'],
+    layers: [{ path: HIGH_CLOUD }, { line: [6, 16.5, 16, 16.5] }, { line: [9, 20, 19, 20] }],
+  },
+  {
+    name: 'cloud-drizzle',
+    category: 'weather',
+    tags: ['drizzle', 'light rain', 'shower', 'weather', 'forecast'],
+    layers: [
+      { path: HIGH_CLOUD },
+      { line: [8.25, 15.75, 7.75, 17.25] },
+      { line: [12.25, 15.75, 11.75, 17.25] },
+      { line: [16.25, 15.75, 15.75, 17.25] },
+      { line: [10.25, 19.5, 9.75, 21] },
+      { line: [14.25, 19.5, 13.75, 21] },
+    ],
+  },
+  {
+    name: 'cloud-hail',
+    category: 'weather',
+    tags: ['hail', 'sleet', 'ice', 'storm', 'weather'],
+    layers: [
+      { path: HIGH_CLOUD },
+      { circle: [8, 17, 1], role: 'accent' },
+      { circle: [16, 17, 1], role: 'accent' },
+      { circle: [12, 20.5, 1], role: 'accent' },
+    ],
+  },
+  {
+    name: 'sunset',
+    category: 'weather',
+    tags: ['evening', 'dusk', 'sundown', 'sun', 'night'],
+    layers: [
+      { path: 'M6.5 18a5.5 5.5 0 0 1 11 0Z' },
+      { line: [2.5, 18, 21.5, 18] },
+      ...rays(12, 18, 8, 9.5, [225, 315]),
+      { line: [12, 3, 12, 9.5] },
+      { poly: '9.5 7 12 9.5 14.5 7' },
+    ],
+  },
+  {
+    name: 'moon-star',
+    category: 'weather',
+    tags: ['night', 'dark mode', 'sleep', 'bedtime', 'star'],
+    layers: [{ path: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z' }, { path: starPath(16.5, 7.5, 3.2, 1.4), role: 'accent' }],
+  },
+  {
+    name: 'tornado',
+    category: 'weather',
+    tags: ['twister', 'storm', 'cyclone', 'hurricane', 'whirlwind'],
+    layers: [
+      { line: [3, 4, 21, 4] },
+      { line: [5, 8, 18, 8] },
+      { line: [8.5, 12, 19, 12] },
+      { line: [10, 16, 16, 16] },
+      { line: [9, 20, 12, 20] },
+    ],
+  },
+  {
+    name: 'waves',
+    category: 'weather',
+    tags: ['water', 'sea', 'ocean', 'tide', 'surf'],
+    layers: [
+      { path: 'M2.5 6q2.38-2 4.75 0t4.75 0 4.75 0 4.75 0', role: 'line' },
+      { path: 'M2.5 12q2.38-2 4.75 0t4.75 0 4.75 0 4.75 0', role: 'line' },
+      { path: 'M2.5 18q2.38-2 4.75 0t4.75 0 4.75 0 4.75 0', role: 'line' },
+    ],
+  },
+  {
+    name: 'cloud-off',
+    category: 'weather',
+    tags: ['offline', 'disconnected', 'no sync', 'unavailable', 'cloud'],
+    layers: [{ path: cloud() }, { path: 'M3 3 21 21Z', role: 'accent' }],
+  },
+  {
+    name: 'thermometer-sun',
+    category: 'weather',
+    tags: ['hot', 'heat', 'summer', 'temperature', 'warm'],
+    layers: [
+      { path: 'M18.5 13.26V5.5a2.5 2.5 0 0 0-5 0v7.76a4.5 4.5 0 1 0 5 0Z' },
+      { line: [16, 7.5, 16, 15.25], role: 'cut' },
+      { circle: [16, 17, 1.75], role: 'accent' },
+      { path: 'M9 8a3 3 0 0 0 0 6', role: 'line' },
+      ...rays(9, 11, 5, 6.5, [90, 135, 180, 225, 270]),
+    ],
+  },
+  {
+    name: 'clover',
+    category: 'weather',
+    tags: ['luck', 'lucky', 'shamrock', 'four leaf', 'irish'],
+    layers: [
+      // Four heart leaves meeting at the centre; the top one is the accent, the cuts split the other three.
+      { path: 'M12.5 11.5L16.46 7.54A2.7 2.7 0 1 1 20.1 11.5A2.7 2.7 0 1 1 16.46 15.46A2.7 2.7 0 1 1 12.5 19.1A2.7 2.7 0 1 1 8.54 15.46A2.7 2.7 0 1 1 4.9 11.5A2.7 2.7 0 1 1 8.54 7.54Z' },
+      { path: 'M12.5 11.5L8.54 7.54A2.7 2.7 0 1 1 12.5 3.9A2.7 2.7 0 1 1 16.46 7.54Z', role: 'accent' },
+      { path: 'M12.5 11.5 8.54 15.46M12.5 11.5 17.4 16.4', role: 'cut' },
+      { path: 'M8.54 15.46C7 17.5 5.5 19.5 3 21', role: 'line' },
+    ],
+  },
+  {
+    name: 'sun-moon',
+    category: 'weather',
+    tags: ['day and night', 'theme', 'auto', 'appearance', 'dark mode'],
+    layers: [
+      { path: 'M12 7.5a3 3 0 0 0 4.5 4.5 4.5 4.5 0 1 1-4.5-4.5Z' },
+      ...rays(12, 12, 7.5, 9.5, [90, 135, 180, 225, 270]),
+      { path: sparkle(18, 6, 2.5), role: 'accent' },
     ],
   },
 ]

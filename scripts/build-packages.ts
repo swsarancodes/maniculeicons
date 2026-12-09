@@ -35,5 +35,5 @@ async function lib(pkg: string, entries: Record<string, string>, external: (stri
   console.log(`✓ ${pkg}`)
 }
 
-await lib('core', { index: 'src/index.ts' }, [])
+await lib('core', { index: 'src/index.ts', element: 'src/element.ts' }, [])
 await lib('react', { index: 'src/index.ts', dynamic: 'src/dynamic.ts' }, ['react', 'react/jsx-runtime', '@manicule/icons'])

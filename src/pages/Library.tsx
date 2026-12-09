@@ -3,10 +3,11 @@ import { CATEGORIES, getIcon, icons, STYLES, type CategoryId, type IconDef } fro
 import { Icon } from '@manicule/react'
 import { Glyph, Segmented, StyleLabel } from '../components/ui'
 import { IconDrawer } from '../components/IconDrawer'
+import { GITHUB_URL } from '../components/Chrome'
 import { AnimatePresence, motion } from 'motion/react'
 import { playMotion } from '../lib/motion'
 import { usePrefs } from '../lib/prefs'
-import { href, navigate } from '../lib/router'
+import { href, navigate, setQuery } from '../lib/router'
 import { useStudio } from '../lib/studio'
 import { searchIcons } from '../lib/search'
 
@@ -87,11 +88,40 @@ function Tray() {
   )
 }
 
-export default function Library({ selected }: { selected?: string }) {
+const isCat = (c: string | null): c is CategoryId => !!c && c in CATEGORIES
+const SUGGEST = ['arrow', 'chart', 'file', 'cloud', 'user', 'calendar', 'play', 'lock']
+
+export default function Library({ selected, query }: { selected?: string; query: URLSearchParams }) {
   const { prefs, set, reset } = usePrefs()
   const { add } = useStudio()
-  const [q, setQ] = useState('')
-  const [cat, setCat] = useState<CategoryId | 'all'>('all')
+  const [q, setQ] = useState(() => query.get('q') ?? (selected && !getIcon(selected) ? selected.replace(/-/g, ' ') : ''))
+  const [cat, setCat] = useState<CategoryId | 'all'>(() => {
+    const c = query.get('c')
+    return isCat(c) ? c : 'all'
+  })
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  // a style in the link (from the palette or a shared URL) wins once, on arrival
+  const linkStyle = query.get('style')
+  useEffect(() => {
+    if (linkStyle && (STYLES as readonly string[]).includes(linkStyle)) set({ style: linkStyle as (typeof STYLES)[number] })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkStyle])
+
+  useEffect(() => {
+    setQuery({ q: q.trim() || null, c: cat === 'all' ? null : cat, style: null })
+  }, [q, cat])
+
+  // links that change the query while the library is open (tag chips, the palette)
+  const linkQ = query.get('q')
+  useEffect(() => {
+    if (linkQ != null) {
+      setQ(linkQ)
+      const c = query.get('c')
+      setCat(isCat(c) ? c : 'all')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkQ])
   const dq = useDeferredValue(q)
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -111,7 +141,7 @@ export default function Library({ selected }: { selected?: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest('input, textarea, select')
-      if ((e.key === '/' && !typing) || (e.key === 'k' && (e.metaKey || e.ctrlKey))) {
+      if (e.key === '/' && !typing) {
         e.preventDefault()
         searchRef.current?.focus()
         searchRef.current?.select()
@@ -121,12 +151,33 @@ export default function Library({ selected }: { selected?: string }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const open = (name: string) => navigate(`#/icons/${name}`, Boolean(selected))
+  const qs = () => {
+    const s = window.location.hash.split('?')[1]
+    return s ? `?${s}` : ''
+  }
+  const open = (name: string) => navigate(`#/icons/${name}${qs()}`, Boolean(selected))
   const step = (dir: 1 | -1) => {
     if (!current) return
     const i = list.findIndex((x) => x.name === current.name)
     const next = list[(i + dir + list.length) % list.length]
-    if (next) navigate(`#/icons/${next.name}`, true)
+    if (next) navigate(`#/icons/${next.name}${qs()}`, true)
+  }
+
+  /** Arrow keys move focus across the grid like a spreadsheet. */
+  const onGridKey = (e: React.KeyboardEvent) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']
+    if (!keys.includes(e.key) || current) return
+    const btns = [...(gridRef.current?.querySelectorAll<HTMLButtonElement>('.tile-open') ?? [])]
+    const i = btns.indexOf(document.activeElement as HTMLButtonElement)
+    if (i < 0) return
+    const top = btns[0].offsetTop
+    const cols = Math.max(1, btns.findIndex((b) => b.offsetTop !== top) === -1 ? btns.length : btns.findIndex((b) => b.offsetTop !== top))
+    const to = { ArrowLeft: i - 1, ArrowRight: i + 1, ArrowUp: i - cols, ArrowDown: i + cols, Home: 0, End: btns.length - 1 }[e.key]!
+    if (to >= 0 && to < btns.length) {
+      e.preventDefault()
+      btns[to].focus()
+      btns[to].scrollIntoView({ block: 'nearest' })
+    }
   }
   const tinted = prefs.style === 'gradient' || prefs.style === 'glass'
 
@@ -226,24 +277,37 @@ export default function Library({ selected }: { selected?: string }) {
         </div>
 
         {list.length ? (
-          <div className="grid" style={{ ['--tile' as string]: `${Math.max(96, prefs.size + 64)}px` }}>
+          <div className="grid" ref={gridRef} onKeyDown={onGridKey} style={{ ['--tile' as string]: `${Math.max(96, prefs.size + 64)}px` }}>
             {list.map((icon) => (
               <Tile key={icon.name} icon={icon} active={icon.name === current?.name} onOpen={() => open(icon.name)} />
             ))}
           </div>
         ) : (
           <div className="empty">
-            <p>
-              No icon matches “{q}”.{' '}
-              <a href="https://github.com/manicule/maniculeicons/issues/new" target="_blank" rel="noreferrer">
-                Request it on GitHub
-              </a>
-            </p>
+            <Glyph name="search" size={28} />
+            <h2>No icon matches “{q}”{cat !== 'all' ? ` in ${CATEGORIES[cat]}` : ''}</h2>
+            <p>Try a broader word, or one of these.</p>
+            <div className="empty-chips">
+              {cat !== 'all' && (
+                <button type="button" className="chip" onClick={() => setCat('all')}>
+                  Search all categories
+                </button>
+              )}
+              {SUGGEST.map((w) => (
+                <button key={w} type="button" className="chip" onClick={() => setQ(w)}>
+                  {w}
+                </button>
+              ))}
+            </div>
+            <a className="btn ghost sm" href={`${GITHUB_URL}/issues/new?template=icon-request.yml&title=${encodeURIComponent(`Icon request: ${q}`)}`} target="_blank" rel="noreferrer">
+              <Glyph name="external-link" size={15} />
+              Request “{q}” on GitHub
+            </a>
           </div>
         )}
       </section>
 
-      {current && <IconDrawer icon={current} onClose={() => navigate('#/icons')} onStep={step} />}
+      {current && <IconDrawer icon={current} onClose={() => navigate(`#/icons${qs()}`)} onStep={step} />}
       <Tray />
     </div>
   )

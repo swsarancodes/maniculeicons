@@ -9,6 +9,20 @@ const page = (...details: Layer[]): Layer[] => [{ path: PAGE }, { path: FOLD, ro
 const FOLDER =
   'M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6a2 2 0 0 1 1.6.8l1.1 1.4a2 2 0 0 0 1.6.8h5.1A2.5 2.5 0 0 1 21 10.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5Z'
 
+/**
+ * A small padlock inside a page or folder, body top at `y`. The shackle is a closed
+ * zero-area stroke (it retraces itself), so it can be an accent too: in filled
+ * styles the whole padlock stands free of the base behind a clean gap.
+ */
+const smallLock = (y: number): Layer[] => [
+  { rect: [8.75, y, 6.5, 4.5, 1.25], role: 'accent' },
+  { path: `M10.25 ${y}v-1a1.75 1.75 0 0 1 3.5 0v1v-1a1.75 1.75 0 0 0-3.5 0Z`, role: 'accent' },
+]
+
+/** The `book` from below, kept in step for its variants. */
+const BOOK = 'M4.5 18.75V5.5A2.5 2.5 0 0 1 7 3h12.5v13.5H6.75a2.25 2.25 0 0 0-2.25 2.25Z'
+const BOOK_PAGES = 'M19.5 16.5V21H6.75a2.25 2.25 0 0 1 0-4.5'
+
 export const filesIcons: IconDef[] = [
   {
     name: 'file',
@@ -181,6 +195,141 @@ export const filesIcons: IconDef[] = [
     layers: [
       { path: 'M3.5 6A2.5 2.5 0 0 1 6 3.5h12A2.5 2.5 0 0 1 20.5 6v8.5l-6 6H6A2.5 2.5 0 0 1 3.5 18Z' },
       { path: 'M20.5 14.5H16a1.5 1.5 0 0 0-1.5 1.5v4.5Z', role: 'accent' },
+    ],
+  },
+  // ── Files: variants ────────────────────────────────────────────────
+  {
+    name: 'file-image',
+    category: 'files',
+    tags: ['picture', 'photo', 'jpg', 'png', 'document'],
+    layers: page(
+      { circle: [9.75, 11.75, 1.75], role: 'accent' },
+      { path: 'M19.5 17.5l-2.94-2.94a1.5 1.5 0 0 0-2.12 0L8.5 20.5', role: 'cut' },
+    ),
+  },
+  {
+    name: 'file-audio',
+    category: 'files',
+    tags: ['music', 'sound', 'mp3', 'song', 'document'],
+    layers: page({ circle: [10, 16.5, 1.75], role: 'accent' }, { path: 'M11.75 16.5v-6l3 1.25', role: 'cut' }),
+  },
+  {
+    name: 'file-video',
+    category: 'files',
+    tags: ['movie', 'film', 'mp4', 'clip', 'document'],
+    layers: page({ path: 'M10 11.75a.8.8 0 0 1 1.23-.67l4 2.75a.8.8 0 0 1 0 1.34l-4 2.75a.8.8 0 0 1-1.23-.67Z', role: 'accent' }),
+  },
+  {
+    name: 'file-archive',
+    category: 'files',
+    tags: ['zip', 'compressed', 'rar', 'package', 'document'],
+    layers: page(
+      { line: [10, 6, 10, 6.01], role: 'cut' },
+      { line: [12, 8, 12, 8.01], role: 'cut' },
+      { line: [10, 10, 10, 10.01], role: 'cut' },
+      { rect: [9, 13, 4, 5, 1.25], role: 'cut' },
+    ),
+  },
+  {
+    name: 'file-x',
+    category: 'files',
+    tags: ['delete file', 'remove', 'error', 'document', 'close'],
+    layers: page({ line: [9.5, 12, 14.5, 17], role: 'cut' }, { line: [14.5, 12, 9.5, 17], role: 'cut' }),
+  },
+  {
+    name: 'file-minus',
+    category: 'files',
+    tags: ['remove', 'subtract', 'delete', 'document'],
+    layers: page({ line: [9, 14.5, 15, 14.5], role: 'cut' }),
+  },
+  {
+    name: 'file-search',
+    category: 'files',
+    tags: ['find file', 'lookup', 'search', 'document', 'browse'],
+    layers: page({ circle: [11.25, 13.75, 2.75], role: 'cut' }, { line: [13.25, 15.75, 15.5, 18], role: 'cut' }),
+  },
+  {
+    name: 'file-lock',
+    category: 'files',
+    tags: ['private', 'secure', 'protected', 'encrypted', 'document'],
+    layers: page(...smallLock(13.5)),
+  },
+  {
+    name: 'file-spreadsheet',
+    category: 'files',
+    tags: ['excel', 'sheet', 'csv', 'table', 'document'],
+    layers: page(
+      { rect: [8, 10.5, 8, 7.5, 1.5], role: 'accent' },
+      { line: [8, 14.25, 16, 14.25], role: 'cut' },
+      { line: [12, 10.5, 12, 18], role: 'cut' },
+    ),
+  },
+  {
+    name: 'file-json',
+    category: 'files',
+    tags: ['data', 'code', 'braces', 'config', 'document'],
+    layers: page(
+      { path: 'M10.5 10.5H10a1 1 0 0 0-1 1V13a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1.5a1 1 0 0 0 1 1h.5', role: 'cut' },
+      { path: 'M13.5 10.5h.5a1 1 0 0 1 1 1V13a1 1 0 0 0 1 1 1 1 0 0 0-1 1v1.5a1 1 0 0 1-1 1h-.5', role: 'cut' },
+    ),
+  },
+  {
+    name: 'folder-x',
+    category: 'files',
+    tags: ['delete folder', 'remove', 'directory', 'close'],
+    layers: [{ path: FOLDER }, { line: [9.5, 12, 14.5, 17], role: 'cut' }, { line: [14.5, 12, 9.5, 17], role: 'cut' }],
+  },
+  {
+    name: 'folder-check',
+    category: 'files',
+    tags: ['done', 'synced', 'approved', 'directory', 'complete'],
+    layers: [{ path: FOLDER }, { poly: '8.8 14.6 11 16.8 15.2 12.4', role: 'cut' }],
+  },
+  {
+    name: 'folder-lock',
+    category: 'files',
+    tags: ['private', 'secure', 'protected', 'directory', 'vault'],
+    layers: [{ path: FOLDER }, ...smallLock(14)],
+  },
+  {
+    name: 'files',
+    category: 'files',
+    tags: ['documents', 'copies', 'stack', 'pages', 'multiple'],
+    layers: [
+      { path: 'M7.5 9A2.5 2.5 0 0 1 10 6.5h6l4 4V19a2.5 2.5 0 0 1-2.5 2.5H10A2.5 2.5 0 0 1 7.5 19Z' },
+      { path: 'M16 6.5V9a1.5 1.5 0 0 0 1.5 1.5H20Z', role: 'accent' },
+      { path: 'M4 18V5.5A2.5 2.5 0 0 1 6.5 3H14', role: 'line' },
+    ],
+  },
+  {
+    name: 'book-marked',
+    category: 'files',
+    tags: ['bookmark', 'reading', 'saved', 'library', 'docs'],
+    layers: [{ path: BOOK }, { path: BOOK_PAGES, role: 'line' }, { path: 'M10 3h5v7.5l-2.5-2-2.5 2Z', role: 'accent' }],
+  },
+  {
+    name: 'library',
+    category: 'files',
+    tags: ['books', 'shelf', 'collection', 'reading', 'study'],
+    layers: [
+      { rect: [2.5, 3.5, 3.5, 17, 1.25] },
+      { rect: [9, 6.5, 3.5, 14, 1.25], role: 'accent' },
+      // the third book leans 12° towards the second
+      {
+        path: 'M18.29 19.28L15.9 8.03A1.25 1.25 0 0 1 16.86 6.55L17.84 6.34A1.25 1.25 0 0 1 19.32 7.3L21.71 18.55A1.25 1.25 0 0 1 20.75 20.03L19.77 20.24A1.25 1.25 0 0 1 18.29 19.28Z',
+      },
+    ],
+  },
+  {
+    name: 'scroll',
+    category: 'files',
+    tags: ['parchment', 'document', 'script', 'manuscript', 'decree'],
+    layers: [
+      { rect: [5, 6, 14, 12] },
+      { rect: [3, 2.5, 18, 3.5, 1.75], role: 'accent' },
+      { rect: [3, 18, 18, 3.5, 1.75], role: 'accent' },
+      { line: [8, 10.5, 16, 10.5], role: 'cut' },
+      { line: [8, 13.5, 13.5, 13.5], role: 'cut' },
     ],
   },
 ]
