@@ -1,5 +1,5 @@
 /**
- * Social preview image (1200×630) → public/og.png
+ * Social preview image (1200×630) → public/social-card.png
  *
  *   bun scripts/og.ts
  *
@@ -123,7 +123,7 @@ const candidates = [
 const chrome = candidates.find((p) => existsSync(p))
 if (!chrome) throw new Error('No Chromium browser found; set CHROME_PATH.')
 
-const png = join(import.meta.dir, '..', 'public', 'og.png')
+const png = join(import.meta.dir, '..', 'public', 'social-card.png')
 execFileSync(
   chrome,
   [
