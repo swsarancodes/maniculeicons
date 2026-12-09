@@ -15,6 +15,7 @@ const SECTIONS = [
   ['css', 'CSS & data URIs'],
   ['a11y', 'Accessibility'],
   ['site', 'Using the site'],
+  ['lab', 'The Lab'],
   ['contribute', 'Drawing icons'],
 ] as const
 
@@ -289,7 +290,45 @@ button.innerHTML = svg`}
             phone app, a desktop window and a home screen before you export it.
           </li>
           <li>
+            <strong>Draw to search.</strong> Can’t name it? Press <kbd>D</kbd> in the library (or the pen in the search field) and sketch
+            the shape. Icons are ranked by likeness while you draw, and a text query narrows the field further.
+          </li>
+          <li>
+            <strong>Works offline.</strong> After your first visit the site is cached; install it from the browser menu to keep it a click
+            away.
+          </li>
+          <li>
             <strong>Every shortcut</strong> is one <kbd>?</kbd> away.
+          </li>
+        </ul>
+
+        <h2 id="lab">The Lab</h2>
+        <p>
+          The <a href="#/lab">Lab</a> is the renderer handed over: draw an icon as layers and see it in all seven styles while you work.
+        </p>
+        <ul>
+          <li>
+            <strong>Layers and roles.</strong> Add a path, circle, rect, ellipse, line or poly, then give it a role — base, accent, line or
+            cut. The <em>Anatomy</em> view tints each layer by its role.
+          </li>
+          <li>
+            <strong>Direct editing.</strong> Drag a shape to move it and its handles to reshape it — path nodes and curve handles included.
+            Everything snaps to the half-pixel; hold <kbd>⌥</kbd> to move freely.
+          </li>
+          <li>
+            <strong>Import anything.</strong> Paste or drop SVG from another icon set (16, 20, 32 and 48px grids are rescaled to 24), bare
+            path data, or an icon definition copied from a category file.
+          </li>
+          <li>
+            <strong>Remix.</strong> Every icon panel has <em>Remix in Lab</em>; <code>#/lab/camera</code> opens the camera’s drawing.
+          </li>
+          <li>
+            <strong>Checks as you go.</strong> The same rules <code>bun run check</code> enforces, plus a few drawing tips, and the nearest
+            look-alikes already in the set so you don’t draw a duplicate.
+          </li>
+          <li>
+            <strong>Take it with you.</strong> Copy the icon source ready to paste into a category file, copy SVG in any style, share the
+            drawing as a link, or propose it as an icon request with everything filled in.
           </li>
         </ul>
 
@@ -308,7 +347,7 @@ button.innerHTML = svg`}
 }`}
         />
         <p>
-          Then run the contact sheet to see your drawing in every style, and the checker to catch open shapes and off-grid geometry. The full
+          The quickest way to draw one is the <a href="#/lab">Lab</a>. From the command line, run the contact sheet to see your drawing in every style, and the checker to catch open shapes and off-grid geometry. The full
           guide lives in <code>docs/DRAWING-ICONS.md</code>.
         </p>
         <Code lang="shell" code={`bun scripts/sheet.ts --names camera --scale 3\nbun scripts/check.ts`} />

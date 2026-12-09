@@ -22,6 +22,17 @@ Options: `style`, `size`, `strokeWidth`, `absoluteStrokeWidth`, `color`,
 `secondaryColor`, `tintOpacity`, `duration`, `loop`, `idPrefix` (make it
 unique per page when you inline several gradient or glass icons).
 
+## Checking a drawing
+
+```ts
+import { lintIcon } from '@maniculeicons/icons'
+
+lintIcon({ name: 'my-icon', category: 'objects', layers: [{ path: 'M4 4h16v16', role: 'accent' }] })
+// → [{ level: 'error', layer: 0, message: 'An accent path must be closed (end with Z).' }]
+```
+
+The same rules `bun run check` enforces in the repository, returned as data.
+
 ## Web component
 
 ```html

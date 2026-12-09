@@ -177,6 +177,9 @@ export function IconDrawer({ icon, onClose, onStep }: { icon: IconDef; onClose: 
         >
           Customize <Glyph name="arrow-right" size={14} />
         </a>
+        <a className="btn drawer-remix" href={`#/lab/${icon.name}`} title="Open this drawing in the Lab: edit its layers and roles">
+          <Glyph name="pen-tool" size={15} /> Remix in Lab
+        </a>
       </div>
 
       <div className="drawer-actions">

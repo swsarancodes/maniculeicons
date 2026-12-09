@@ -69,6 +69,8 @@ export function Palette() {
     () => [
       { kind: 'action', id: 'a-icons', label: 'Browse all icons', glyph: 'grid', words: 'library browse icons all', run: () => go(href('icons')) },
       { kind: 'action', id: 'a-studio', label: 'Open Studio', glyph: 'sliders', hint: studio.selection.length ? `${studio.selection.length} selected` : undefined, words: 'studio editor customize export', run: () => go(href('studio')) },
+      { kind: 'action', id: 'a-lab', label: 'Draw an icon in the Lab', glyph: 'pen-tool', words: 'lab draw create new icon editor import svg contribute', run: () => go(href('lab')) },
+      { kind: 'action', id: 'a-sketch', label: 'Draw to search', glyph: 'brush', hint: 'D', words: 'sketch draw search shape find doodle', run: () => go(`${href('icons')}?draw=1`) },
       { kind: 'action', id: 'a-docs', label: 'Read the docs', glyph: 'book-open', words: 'docs documentation install react props', run: () => go(href('docs')) },
       { kind: 'action', id: 'a-home', label: 'Home', glyph: 'home', words: 'home landing start', run: () => go(href('home')) },
       { kind: 'action', id: 'a-theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`, glyph: theme === 'dark' ? 'sun' : 'moon', words: 'theme dark light mode appearance', run: () => (setThemeMode(theme === 'dark' ? 'light' : 'dark'), close()) },

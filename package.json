@@ -17,7 +17,8 @@
     "typecheck": "tsc -b",
     "video": "bun video/render.ts --fps 60 --blur 2",
     "video:stills": "bun video/render.ts --stills",
-    "video:capture": "bun video/capture.ts"
+    "video:capture": "bun video/capture.ts",
+    "smoke": "bun scripts/smoke.ts"
   },
   "dependencies": {
     "gsap": "^3.15.1",
