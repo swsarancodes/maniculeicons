@@ -155,9 +155,9 @@ export const peopleIcons: IconDef[] = [
     category: 'people',
     tags: ['king', 'queen', 'premium', 'vip', 'royal', 'leader'],
     layers: [
-      { path: 'M5 18 3 8l5 4 4-6.5 4 6.5 5-4-2 10Z' },
-      { circle: [12, 14, 1.25], role: 'accent' },
-      { line: [5.5, 21, 18.5, 21] },
+      { path: 'M5 17 3 7l5 4 4-6.5 4 6.5 5-4-2 10Z' },
+      { circle: [12, 13, 1.25], role: 'accent' },
+      { line: [5.5, 20, 18.5, 20] },
     ],
   },
   {
@@ -187,13 +187,11 @@ export const peopleIcons: IconDef[] = [
     category: 'people',
     tags: ['wave', 'hello', 'hi', 'greeting', 'palm'],
     layers: [
-      // An open right hand, tilted 10° as it waves.
+      // An open right hand, upright, thumb folding in at the lower left.
       {
-        path: 'M5.9 7.22A1.75 1.75 0 0 1 9.35 6.61L9.09 5.14A1.75 1.75 0 0 1 12.54 4.53L12.71 5.51A1.75 1.75 0 0 1 16.16 4.91L16.64 7.61A1.5 1.5 0 0 1 19.59 7.09L20.54 12.51C21.27 16.64 18.6 20.47 14.46 21.2C11.7 21.68 9.29 20.69 7.26 18.35L2.88 14.25A1.75 1.75 0 0 1 5.27 11.7L6.98 13.3Z',
+        path: 'M6.5 13V7a1.75 1.75 0 0 1 3.5 0V4.75a1.75 1.75 0 0 1 3.5 0v1a1.75 1.75 0 0 1 3.5 0v2.5a1.75 1.75 0 0 1 3.5 0V14a7.5 7.5 0 0 1-7.5 7.5h-1.5c-2.4 0-3.9-.8-5.2-2.1L2.8 16.4a1.65 1.65 0 0 1 2.3-2.3L6.5 15.5Z',
       },
-      { path: 'M9.35 6.61L10.44 12.77M12.71 5.51L13.88 12.16M16.64 7.61L17.33 11.55', role: 'cut' },
-      { path: 'M18.5 2.5a4 4 0 0 1 3 2.5', role: 'line' },
-      { path: 'M2.5 8a5 5 0 0 1 1-3', role: 'line' },
+      { path: 'M10 7v5M13.5 5.75V12M17 8.25V12', role: 'cut' },
     ],
   },
   {

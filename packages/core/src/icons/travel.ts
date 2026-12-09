@@ -98,12 +98,12 @@ export const travelIcons: IconDef[] = [
     category: 'travel',
     tags: ['bicycle', 'cycling', 'ride', 'sport', 'commute'],
     layers: [
-      { path: 'M9 10h6.5l-3.5 6.5Z' },
-      { circle: [5.5, 16.5, 3.5], role: 'line' },
-      { circle: [18.5, 16.5, 3.5], role: 'line' },
-      { poly: '12 16.5 5.5 16.5 9 10 8 7.5', role: 'line' },
-      { poly: '18.5 16.5 15 7 17 7', role: 'line' },
-      { line: [6.5, 7.5, 9.5, 7.5], role: 'line' },
+      { path: 'M9 8.5h6.5L12 15Z' },
+      { circle: [5.5, 15, 3.5], role: 'line' },
+      { circle: [18.5, 15, 3.5], role: 'line' },
+      { poly: '12 15 5.5 15 9 8.5 8 6', role: 'line' },
+      { poly: '18.5 15 15 5.5 17 5.5', role: 'line' },
+      { line: [6.5, 6, 9.5, 6], role: 'line' },
     ],
   },
   {

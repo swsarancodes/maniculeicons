@@ -119,11 +119,11 @@ export const devicesIcons: IconDef[] = [
     category: 'devices',
     tags: ['smartwatch', 'wearable', 'wrist', 'time', 'fitness'],
     layers: [
-      { rect: [5.5, 6, 12.5, 12, 3.5] },
-      { rect: [8.5, 9, 6.5, 6, 1.5], role: 'accent' },
-      { path: 'M8.5 6l.5-2.3A1.5 1.5 0 0 1 10.5 2.5h2.5a1.5 1.5 0 0 1 1.5 1.2L15 6', role: 'line' },
-      { path: 'M8.5 18l.5 2.3a1.5 1.5 0 0 0 1.5 1.2h2.5a1.5 1.5 0 0 0 1.5-1.2L15 18', role: 'line' },
-      { line: [21, 10.5, 21, 13.5] },
+      { rect: [4.5, 6, 12.5, 12, 3.5] },
+      { rect: [7.5, 9, 6.5, 6, 1.5], role: 'accent' },
+      { path: 'M7.5 6l.5-2.3A1.5 1.5 0 0 1 9.5 2.5H12a1.5 1.5 0 0 1 1.5 1.2L14 6', role: 'line' },
+      { path: 'M7.5 18l.5 2.3a1.5 1.5 0 0 0 1.5 1.2H12a1.5 1.5 0 0 0 1.5-1.2L14 18', role: 'line' },
+      { line: [20, 10.5, 20, 13.5] },
     ],
   },
   {

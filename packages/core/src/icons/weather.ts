@@ -215,9 +215,9 @@ export const weatherIcons: IconDef[] = [
     category: 'weather',
     tags: ['nature', 'forest', 'park', 'plant', 'outdoors'],
     layers: [
-      { path: 'M7.5 16A3.5 3.5 0 0 1 6.62 9.12A5.5 5.5 0 0 1 17.38 9.12A3.5 3.5 0 0 1 16.5 16Z' },
-      { path: 'M12 16v-5.5M12 13.5l2.5-2.5', role: 'cut' },
-      { line: [12, 16, 12, 21.5] },
+      { path: 'M7.5 15A3.5 3.5 0 0 1 6.62 8.12A5.5 5.5 0 0 1 17.38 8.12A3.5 3.5 0 0 1 16.5 15Z' },
+      { path: 'M12 15v-4', role: 'cut' },
+      { line: [12, 15, 12, 20.5] },
     ],
   },
   {
@@ -234,11 +234,11 @@ export const weatherIcons: IconDef[] = [
     category: 'weather',
     tags: ['morning', 'dawn', 'day', 'sun', 'early'],
     layers: [
-      { path: 'M6.5 18a5.5 5.5 0 0 1 11 0Z' },
-      { line: [2.5, 18, 21.5, 18] },
-      ...rays(12, 18, 8, 9.5, [225, 315]),
-      { line: [12, 9.5, 12, 3] },
-      { poly: '9.5 5.5 12 3 14.5 5.5' },
+      { path: 'M6.5 19.5a5.5 5.5 0 0 1 11 0Z' },
+      { line: [2.5, 19.5, 21.5, 19.5] },
+      ...rays(12, 19.5, 8, 9.5, [225, 315]),
+      { line: [12, 11, 12, 4.5] },
+      { poly: '9.5 7 12 4.5 14.5 7' },
     ],
   },
   {
@@ -306,11 +306,11 @@ export const weatherIcons: IconDef[] = [
     category: 'weather',
     tags: ['evening', 'dusk', 'sundown', 'sun', 'night'],
     layers: [
-      { path: 'M6.5 18a5.5 5.5 0 0 1 11 0Z' },
-      { line: [2.5, 18, 21.5, 18] },
-      ...rays(12, 18, 8, 9.5, [225, 315]),
-      { line: [12, 3, 12, 9.5] },
-      { poly: '9.5 7 12 9.5 14.5 7' },
+      { path: 'M6.5 19.5a5.5 5.5 0 0 1 11 0Z' },
+      { line: [2.5, 19.5, 21.5, 19.5] },
+      ...rays(12, 19.5, 8, 9.5, [225, 315]),
+      { line: [12, 4.5, 12, 11] },
+      { poly: '9.5 8.5 12 11 14.5 8.5' },
     ],
   },
   {
@@ -364,10 +364,9 @@ export const weatherIcons: IconDef[] = [
     category: 'weather',
     tags: ['luck', 'lucky', 'shamrock', 'four leaf', 'irish'],
     layers: [
-      // Four heart leaves meeting at the centre; the top one is the accent, the cuts split the other three.
-      { path: 'M12.5 11.5L16.46 7.54A2.7 2.7 0 1 1 20.1 11.5A2.7 2.7 0 1 1 16.46 15.46A2.7 2.7 0 1 1 12.5 19.1A2.7 2.7 0 1 1 8.54 15.46A2.7 2.7 0 1 1 4.9 11.5A2.7 2.7 0 1 1 8.54 7.54Z' },
-      { path: 'M12.5 11.5L8.54 7.54A2.7 2.7 0 1 1 12.5 3.9A2.7 2.7 0 1 1 16.46 7.54Z', role: 'accent' },
-      { path: 'M12.5 11.5 8.54 15.46M12.5 11.5 17.4 16.4', role: 'cut' },
+      // Four heart leaves as one silhouette; a cut X splits them, so solid styles stay clean.
+      { path: 'M16.46 7.54A2.7 2.7 0 1 1 20.1 11.5A2.7 2.7 0 1 1 16.46 15.46A2.7 2.7 0 1 1 12.5 19.1A2.7 2.7 0 1 1 8.54 15.46A2.7 2.7 0 1 1 4.9 11.5A2.7 2.7 0 1 1 8.54 7.54A2.7 2.7 0 1 1 12.5 3.9A2.7 2.7 0 1 1 16.46 7.54Z' },
+      { path: 'M8.54 7.54 16.46 15.46M16.46 7.54 8.54 15.46', role: 'cut' },
       { path: 'M8.54 15.46C7 17.5 5.5 19.5 3 21', role: 'line' },
     ],
   },
