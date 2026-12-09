@@ -1,5 +1,7 @@
 # ☞ Manicule Icons
 
+[manicule.online](https://manicule.online) · [Studio](https://manicule.online/#/studio) · [Docs](https://manicule.online/#/docs)
+
 **Icons drawn once, rendered seven ways.** An open-source icon library where every
 icon is a single 24px drawing, and a small renderer turns it into seven styles:
 

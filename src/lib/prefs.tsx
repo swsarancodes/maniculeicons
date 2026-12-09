@@ -17,7 +17,7 @@ export const DEFAULT_PREFS: Prefs = { style: 'outline', size: 28, strokeWidth: 2
 /** Concrete palette per theme — SVG gradient stops cannot read CSS variables. */
 export const PALETTE: Record<Theme, { ink: string; accent: string }> = {
   light: { ink: '#1F1B16', accent: '#E0482A' },
-  dark: { ink: '#EFE9DE', accent: '#FF6A47' },
+  dark: { ink: '#F3EFE8', accent: '#FF6A47' },
 }
 
 interface Ctx {
@@ -66,7 +66,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#161513' : '#F7F4EE')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0F0F0E' : '#F7F4EE')
   }, [theme])
 
   const setTheme = (t: Theme) => {

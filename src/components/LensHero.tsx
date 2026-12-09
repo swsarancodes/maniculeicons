@@ -119,8 +119,11 @@ export function LensHero() {
       setReady(true)
       r.set(R)
     }, reduce ? 0 : 700)
+    // Animation frames can stall (background tabs, throttled webviews); never leave the field undrawn.
+    const failsafe = setTimeout(ctx.revert, 2600)
     return () => {
       clearTimeout(t)
+      clearTimeout(failsafe)
       ctx.revert()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

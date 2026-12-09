@@ -22,42 +22,47 @@
   --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --wrap: 1280px;
+  --scrim: rgb(22 21 19 / 36%);
   --pad: 32px;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #161513;
-    --card: #1c1a18;
-    --raised: #262421;
-    --text: #efe9de;
-    --text-2: #aaa398;
-    --text-3: #8a847a;
-    --line: rgb(239 233 222 / 8%);
-    --line-2: rgb(239 233 222 / 14%);
-    --grid: rgb(239 233 222 / 6%);
+    --bg: #0f0f0e;
+    --card: #171615;
+    --raised: #222120;
+    --text: #f3efe8;
+    --text-2: #b9b3a9;
+    --text-3: #8f8a82;
+    --line: rgb(243 239 232 / 9%);
+    --line-2: rgb(243 239 232 / 15%);
+    --grid: rgb(243 239 232 / 6%);
     --accent: #ff6a47;
-    --accent-ink: #ff8a6d;
-    --code-bg: #12110f;
-    --shadow: none;
+    --accent-ink: #ff8f73;
+    --code-bg: #141312;
+    --shadow: inset 0 1px 0 rgb(255 255 255 / 4%), 0 12px 32px rgb(0 0 0 / 35%);
+    --scrim: rgb(0 0 0 / 60%);
+    --stage-paper: #1a1918;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #161513;
-  --card: #1c1a18;
-  --raised: #262421;
-  --text: #efe9de;
-  --text-2: #aaa398;
-  --text-3: #8a847a;
-  --line: rgb(239 233 222 / 8%);
-  --line-2: rgb(239 233 222 / 14%);
-  --grid: rgb(239 233 222 / 6%);
+  --bg: #0f0f0e;
+  --card: #171615;
+  --raised: #222120;
+  --text: #f3efe8;
+  --text-2: #b9b3a9;
+  --text-3: #8f8a82;
+  --line: rgb(243 239 232 / 9%);
+  --line-2: rgb(243 239 232 / 15%);
+  --grid: rgb(243 239 232 / 6%);
   --accent: #ff6a47;
-  --accent-ink: #ff8a6d;
-  --code-bg: #12110f;
-  --shadow: none;
+  --accent-ink: #ff8f73;
+  --code-bg: #141312;
+  --shadow: inset 0 1px 0 rgb(255 255 255 / 4%), 0 12px 32px rgb(0 0 0 / 35%);
+  --scrim: rgb(0 0 0 / 60%);
+  --stage-paper: #1a1918;
   color-scheme: dark;
 }
 
@@ -1838,7 +1843,7 @@ kbd {
   background: #fbf8f2;
 }
 .st-stage.bg-ink {
-  background: #1a1917;
+  background: #141413;
   --stage-text: #efe9de;
   --stage-muted: #8a847a;
   --stage-grid: rgb(239 233 222 / 8%);
@@ -1917,6 +1922,12 @@ kbd {
   border-radius: 12px;
   background: #fbf8f2;
   transition: border-color 150ms var(--ease), transform 150ms var(--ease);
+}
+.st-strip.bg-ink .st-cell {
+  background: #141413;
+}
+.st-strip.bg-checker .st-cell {
+  background: repeating-conic-gradient(#ece7de 0 25%, #f8f5ef 0 50%) 0 0 / 12px 12px;
 }
 .st-cell > span:first-child {
   display: grid;
@@ -2466,7 +2477,7 @@ kbd {
   justify-items: center;
   align-items: start;
   padding: min(14vh, 120px) 16px 16px;
-  background: rgb(22 21 19 / 36%);
+  background: var(--scrim);
   backdrop-filter: blur(3px);
 }
 .pal {

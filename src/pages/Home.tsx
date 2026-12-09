@@ -71,13 +71,18 @@ function StyleSheet() {
 }
 
 const PROMO = ['home', 'search', 'bell', 'heart', 'camera', 'map-pin', 'settings', 'user']
-const PROMO_INKS = ['#1F1B16', '#2F6BFF', '#1E9E6A', '#7A4DFF', '#E0482A']
+const PROMO_INKS = {
+  light: ['#1F1B16', '#2F6BFF', '#1E9E6A', '#7A4DFF', '#E0482A'],
+  dark: ['#F3EFE8', '#7FA6FF', '#4CC795', '#A98BFF', '#FF6A47'],
+}
 const PROMO_STYLES: IconStyle[] = ['duotone', 'bulk', 'gradient', 'glass']
 
 function StudioPromo() {
   const { add } = useStudio()
-  const { accent } = usePrefs()
-  const [ink, setInk] = useState(PROMO_INKS[1])
+  const { accent, theme } = usePrefs()
+  const inks = PROMO_INKS[theme]
+  const [pick, setPick] = useState(1)
+  const ink = inks[pick]
   const [style, setStyle] = useState<IconStyle>('bulk')
   const set = PROMO.map((n) => getIcon(n)!)
   return (
@@ -108,8 +113,8 @@ function StudioPromo() {
             ))}
           </div>
           <div className="st-swatches">
-            {PROMO_INKS.map((c) => (
-              <button key={c} type="button" className={`sw${c === ink ? ' on' : ''}`} style={{ background: c }} onClick={() => setInk(c)} aria-label={c} />
+            {inks.map((c, i) => (
+              <button key={c} type="button" className={`sw${i === pick ? ' on' : ''}`} style={{ background: c }} onClick={() => setPick(i)} aria-label={c} />
             ))}
           </div>
         </div>

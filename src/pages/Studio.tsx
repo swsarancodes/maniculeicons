@@ -33,6 +33,17 @@ const STARTERS: { label: string; names: string[] }[] = [
 
 type Bg = 'paper' | 'ink' | 'checker'
 
+/** Relative luminance of a hex color, 0–1; unknown formats count as dark. */
+function luminance(hex: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
+  if (!m) return 0
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const c = parseInt(m[1].slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
 /** An icon exactly as it will export, with layer tags so it can move. */
 function Render({ icon, look, size, className }: { icon: IconDef; look: Look; size: number; className?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '')
@@ -202,7 +213,8 @@ export default function Studio({ focus: focusParam, query }: { focus?: string; q
   }, [share])
   const { icons, look, overrides, lookFor, setLook, setOverride, remove, add } = st
   const [scope, setScope] = useState<'set' | 'icon'>('set')
-  const [bg, setBg] = useState<Bg>('paper')
+  // Start on the backdrop that contrasts the ink: light ink → ink stage, dark ink → paper.
+  const [bg, setBg] = useState<Bg>(() => (luminance(look.color) > 0.45 ? 'ink' : 'paper'))
   const [keylines, setKeylines] = useState(true)
   const [format, setFormat] = useState<'svg' | 'png' | 'jsx'>('svg')
   const [scale, setScale] = useState(2)
@@ -404,7 +416,7 @@ export default function Studio({ focus: focusParam, query }: { focus?: string; q
           </div>
         </div>
 
-        <div ref={strip} className="st-strip" aria-label="All selected icons">
+        <div ref={strip} className={`st-strip bg-${bg}`} aria-label="All selected icons">
           {icons.map((icon) => (
             <button
               key={icon.name}

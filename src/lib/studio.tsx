@@ -44,13 +44,26 @@ interface State {
   overrides: Record<string, Partial<Look>>
 }
 
+/** Defaults that suit the site theme on first visit: light ink on dark, dark ink on light. */
+export const DARK_LOOK: Partial<Look> = { color: '#F3EFE8', secondary: '#FF6A47', bgColor: '#1F1D1B' }
+const isDark = () => {
+  try {
+    const t = localStorage.getItem('manicule-theme')
+    if (t) return t === 'dark'
+  } catch {
+    /* storage unavailable */
+  }
+  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
+}
+const baseLook = (): Look => (isDark() ? { ...DEFAULT_LOOK, ...DARK_LOOK } : DEFAULT_LOOK)
+
 const KEY = 'manicule-studio'
 const EMPTY: State = { selection: [], look: DEFAULT_LOOK, overrides: {} }
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return EMPTY
+    if (!raw) return { ...EMPTY, look: baseLook() }
     const s = JSON.parse(raw) as Partial<State>
     return {
       selection: (s.selection ?? []).filter((n) => getIcon(n)),

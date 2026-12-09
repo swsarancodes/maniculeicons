@@ -37,3 +37,6 @@ packages/core/icons.json
 
 # declarations belong in dist/, never next to sources
 packages/*/src/**/*.d.ts
+
+.vercel
+.env*

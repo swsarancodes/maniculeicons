@@ -42,5 +42,5 @@ import { DynamicIcon } from '@maniculeicons/react/dynamic'
 <DynamicIcon name={item.icon} variant="duotone" />
 ```
 
-Browse every icon and style them in the Studio at the project site.
+Browse every icon and style them in the Studio at [manicule.online](https://manicule.online).
 MIT licensed, premium styles included.
