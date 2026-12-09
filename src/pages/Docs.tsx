@@ -12,7 +12,9 @@ const SECTIONS = [
   ['vanilla', 'Vanilla JS'],
   ['web-component', 'Web component'],
   ['svg', 'SVG & sprites'],
+  ['css', 'CSS & data URIs'],
   ['a11y', 'Accessibility'],
+  ['site', 'Using the site'],
   ['contribute', 'Drawing icons'],
 ] as const
 
@@ -236,6 +238,25 @@ button.innerHTML = svg`}
 <svg width="24" height="24"><use href="#camera" /></svg>`}
         />
 
+        <h2 id="css">CSS & data URIs</h2>
+        <p>
+          No build step at all? Every icon panel in the library has <strong>CSS</strong> and <strong>Data URI</strong> tabs. Single-color
+          styles come out as a mask, so the icon takes the element’s <code>color</code> like text does; gradient and glass keep their colors
+          as a background image.
+        </p>
+        <Code
+          lang="css"
+          code={`.icon-bell {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,…") center / contain no-repeat;
+}
+
+/* <span class="icon-bell"></span> */`}
+        />
+
         <h2 id="a11y">Accessibility</h2>
         <ul>
           <li>
@@ -248,6 +269,29 @@ button.innerHTML = svg`}
           <li>The animated style runs once by default; use <code>loop</code> sparingly.</li>
         </ul>
         <Code lang="tsx" code={`<button aria-label="Delete file">\n  <TrashIcon />\n</button>\n\n<WifiOffIcon title="Offline" />`} />
+
+        <h2 id="site">Using the site</h2>
+        <ul>
+          <li>
+            <strong>Search forgives.</strong> Plurals, synonyms and typos land: <em>gear</em> finds settings, <em>calender</em> finds
+            calendar, <em>photos</em> finds camera and image.
+          </li>
+          <li>
+            <strong>Favorites and Recent.</strong> Star icons from a tile, the icon panel or ⌘K (<kbd>⌥</kbd> <kbd>↵</kbd>). Icons you open,
+            copy or download land in Recent. Both live in your browser only.
+          </li>
+          <li>
+            <strong>Keys on a tile.</strong> With a tile focused, <kbd>C</kbd> copies its SVG, <kbd>S</kbd> adds it to Studio and{' '}
+            <kbd>F</kbd> stars it. In the icon panel, <kbd>1</kbd>–<kbd>7</kbd> switch style.
+          </li>
+          <li>
+            <strong>Studio mockups.</strong> Switch the Studio canvas to <em>Mockup</em> (or press <kbd>M</kbd>) to see your styled set in a
+            phone app, a desktop window and a home screen before you export it.
+          </li>
+          <li>
+            <strong>Every shortcut</strong> is one <kbd>?</kbd> away.
+          </li>
+        </ul>
 
         <h2 id="contribute">Drawing icons</h2>
         <p>An icon is a few lines of TypeScript. Here is the camera:</p>

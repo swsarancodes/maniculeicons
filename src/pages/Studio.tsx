@@ -1,12 +1,14 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { getIcon, icons as ALL, nodeToString, STYLES, STYLE_META, type IconDef, type IconStyle } from '@maniculeicons/icons'
+import { getIcon, icons as ALL, STYLES, STYLE_META, type IconStyle } from '@maniculeicons/icons'
 import { Code, CopyButton, Glyph, RegMarks } from '../components/ui'
+import { Render } from '../components/StudioRender'
+import { StudioMockups } from '../components/StudioMockups'
+import { isTyping, toast } from '../lib/events'
 import { playMotion } from '../lib/motion'
 import { href, navigate, setQuery } from '../lib/router'
 import { searchIcons } from '../lib/search'
 import {
-  composeNode,
   composeSvg,
   decodeShare,
   DEFAULT_LOOK,
@@ -15,10 +17,10 @@ import {
   reactCode,
   saveBlob,
   spriteSvg,
-  useStudio,
   zip,
   type Look,
-} from '../lib/studio'
+} from '../lib/look'
+import { useStudio } from '../lib/studio'
 
 const INKS = ['#1F1B16', '#E0482A', '#2F6BFF', '#1E9E6A', '#7A4DFF', '#D9A21B', '#EFE9DE']
 const SECONDS = ['#E0482A', '#FF9F1C', '#2F6BFF', '#00B3A4', '#B04DFF', '#FF4D8D']
@@ -42,17 +44,6 @@ function luminance(hex: string) {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   })
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-/** An icon exactly as it will export, with layer tags so it can move. */
-function Render({ icon, look, size, className }: { icon: IconDef; look: Look; size: number; className?: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '')
-  const html = useMemo(() => {
-    const node = composeNode(icon, look, { idPrefix: `st${id}`, tag: true })
-    node.attrs.width = node.attrs.height = size
-    return nodeToString(node)
-  }, [icon, look, size, id])
-  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
 /* ── inspector controls ─────────────────────────────────────── */
@@ -216,6 +207,21 @@ export default function Studio({ focus: focusParam, query }: { focus?: string; q
   // Start on the backdrop that contrasts the ink: light ink → ink stage, dark ink → paper.
   const [bg, setBg] = useState<Bg>(() => (luminance(look.color) > 0.45 ? 'ink' : 'paper'))
   const [keylines, setKeylines] = useState(true)
+  const [view, setView] = useState<'specimen' | 'mockup'>(() => {
+    try {
+      return localStorage.getItem('manicule-studio-view') === 'mockup' ? 'mockup' : 'specimen'
+    } catch {
+      return 'specimen'
+    }
+  })
+  const pickView = (v: 'specimen' | 'mockup') => {
+    setView(v)
+    try {
+      localStorage.setItem('manicule-studio-view', v)
+    } catch {
+      /* ignore */
+    }
+  }
   const [format, setFormat] = useState<'svg' | 'png' | 'jsx'>('svg')
   const [scale, setScale] = useState(2)
   const [busy, setBusy] = useState(false)
@@ -240,7 +246,7 @@ export default function Studio({ focus: focusParam, query }: { focus?: string; q
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest('input, textarea, select')) return
+      if (isTyping(e) || document.documentElement.classList.contains('modal-open')) return
       if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) {
         e.preventDefault()
         if (e.key.toLowerCase() === 'y' || e.shiftKey) st.redo()
@@ -248,6 +254,10 @@ export default function Studio({ focus: focusParam, query }: { focus?: string; q
         return
       }
       if (!focused) return
+      if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        pickView(view === 'mockup' ? 'specimen' : 'mockup')
+        return
+      }
       const i = icons.findIndex((x) => x.name === focused.name)
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         const n = icons[(i + (e.key === 'ArrowRight' ? 1 : -1) + icons.length) % icons.length]
@@ -356,10 +366,22 @@ export default function Studio({ focus: focusParam, query }: { focus?: string; q
       {/* ── centre: canvas ── */}
       <section className="st-canvas" aria-label="Canvas">
         <div className="st-toolbar">
+          <Seg
+            value={view}
+            options={['specimen', 'mockup'] as const}
+            onChange={pickView}
+            render={(v) => (
+              <>
+                <Glyph name={v === 'specimen' ? 'aperture' : 'layout'} size={14} /> {v === 'specimen' ? 'Specimen' : 'Mockup'}
+              </>
+            )}
+          />
           <Seg value={bg} options={['paper', 'ink', 'checker'] as const} onChange={setBg} render={(v) => v[0].toUpperCase() + v.slice(1)} />
-          <button type="button" className={`chip${keylines ? ' on' : ''}`} onClick={() => setKeylines(!keylines)}>
-            <Glyph name="grid" size={14} /> Keylines
-          </button>
+          {view === 'specimen' && (
+            <button type="button" className={`chip${keylines ? ' on' : ''}`} onClick={() => setKeylines(!keylines)}>
+              <Glyph name="grid" size={14} /> Keylines
+            </button>
+          )}
           <div className="st-history" role="group" aria-label="History">
             <button type="button" className="icon-btn" onClick={st.undo} disabled={!st.canUndo} aria-label="Undo" title="Undo (⌘Z)">
               <Glyph name="undo" size={16} />
@@ -371,14 +393,20 @@ export default function Studio({ focus: focusParam, query }: { focus?: string; q
           <span className="st-toolbar-gap" />
           <span className="muted st-kbd-hint">
             <kbd>←</kbd>
-            <kbd>→</kbd> switch · <kbd>Space</kbd> play
+            <kbd>→</kbd> switch · <kbd>Space</kbd> play · <kbd>M</kbd> view
           </span>
           <button type="button" className="btn sm" onClick={playAll}>
             <Glyph name="play" size={14} /> Play
           </button>
-          <CopyButton text={st.shareUrl} label="Share link" className="btn sm" />
+          <CopyButton text={st.shareUrl} label="Share link" className="btn sm" onCopied={() => toast('Share link copied — it holds the whole set', 'link')} />
         </div>
 
+        {view === 'mockup' ? (
+          <div className={`st-mockups bg-${bg}`}>
+            <StudioMockups icons={icons} lookFor={lookFor} theme={bg === 'ink' ? 'dark' : 'light'} onPick={setFocus} focused={focused.name} />
+          </div>
+        ) : (
+        <>
         <div ref={stage} className={`st-stage bg-${bg}`} onPointerEnter={() => playMotion(stage.current?.querySelector('.st-art svg'), focused)}>
           <motion.div key={focused.name} className="st-art" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 32 }}>
             <RegMarks />
@@ -432,6 +460,8 @@ export default function Studio({ focus: focusParam, query }: { focus?: string; q
             </button>
           ))}
         </div>
+        </>
+        )}
       </section>
 
       {/* ── right: inspector ── */}

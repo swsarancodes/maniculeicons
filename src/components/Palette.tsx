@@ -10,24 +10,23 @@ import { searchIcons } from '../lib/search'
 import { useStudio } from '../lib/studio'
 import { Glyph } from './ui'
 import { ICON_REQUEST_URL } from '../lib/site'
+import { useCollections } from '../lib/collections'
+import { openShortcuts, toast } from '../lib/events'
 
 type Item =
-  | { kind: 'icon'; id: string; icon: IconDef }
+  | { kind: 'icon'; id: string; icon: IconDef; group: string }
   | { kind: 'action'; id: string; label: string; glyph: string; hint?: string; words: string; run: () => void }
-
-/** Open the palette from anywhere: `openPalette()` or ⌘K. */
-export const openPalette = (query = '') => window.dispatchEvent(new CustomEvent('manicule:palette', { detail: query }))
 
 export function Palette() {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const [active, setActive] = useState(0)
-  const [flash, setFlash] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
-  const { prefs, accent, ink, theme, setTheme } = usePrefs()
+  const { prefs, accent, ink, theme, themeMode, setThemeMode } = usePrefs()
   const studio = useStudio()
+  const coll = useCollections()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -72,8 +71,13 @@ export function Palette() {
       { kind: 'action', id: 'a-studio', label: 'Open Studio', glyph: 'sliders', hint: studio.selection.length ? `${studio.selection.length} selected` : undefined, words: 'studio editor customize export', run: () => go(href('studio')) },
       { kind: 'action', id: 'a-docs', label: 'Read the docs', glyph: 'book-open', words: 'docs documentation install react props', run: () => go(href('docs')) },
       { kind: 'action', id: 'a-home', label: 'Home', glyph: 'home', words: 'home landing start', run: () => go(href('home')) },
-      { kind: 'action', id: 'a-theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`, glyph: theme === 'dark' ? 'sun' : 'moon', words: 'theme dark light mode appearance', run: () => (setTheme(theme === 'dark' ? 'light' : 'dark'), close()) },
-      { kind: 'action', id: 'a-install', label: 'Copy install command', glyph: 'terminal', hint: 'npm i @maniculeicons/react', words: 'install npm copy package react', run: () => void copyText('npm i @maniculeicons/react').then(() => (setFlash('Copied install command'), close())) },
+      { kind: 'action', id: 'a-theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`, glyph: theme === 'dark' ? 'sun' : 'moon', words: 'theme dark light mode appearance', run: () => (setThemeMode(theme === 'dark' ? 'light' : 'dark'), close()) },
+      ...(themeMode !== 'system'
+        ? [{ kind: 'action' as const, id: 'a-theme-system', label: 'Follow the system theme', glyph: 'monitor', words: 'theme system auto os appearance', run: () => (setThemeMode('system'), close()) }]
+        : []),
+      { kind: 'action', id: 'a-favorites', label: 'Show favorites', glyph: 'star', hint: coll.favorites.length ? `${coll.favorites.length} starred` : undefined, words: 'favorites starred saved collection', run: () => go(`${href('icons')}?c=favorites`) },
+      { kind: 'action', id: 'a-keys', label: 'Keyboard shortcuts', glyph: 'keyboard', hint: '?', words: 'keyboard shortcuts keys help hotkeys', run: () => (close(), openShortcuts()) },
+      { kind: 'action', id: 'a-install', label: 'Copy install command', glyph: 'terminal', hint: 'npm i @maniculeicons/react', words: 'install npm copy package react', run: () => void copyText('npm i @maniculeicons/react').then(() => (toast('Copied install command'), close())) },
       ...(studio.selection.length
         ? [{ kind: 'action' as const, id: 'a-clear', label: 'Clear Studio selection', glyph: 'trash', words: 'studio clear selection empty remove', run: () => (studio.clear(), close()) }]
         : []),
@@ -87,7 +91,7 @@ export function Palette() {
       })),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [theme, studio.selection.length],
+    [theme, themeMode, studio.selection.length, coll.favorites.length],
   )
 
   const items = useMemo<Item[]>(() => {
@@ -95,9 +99,21 @@ export function Palette() {
     const acts = words.length
       ? actions.filter((a) => a.kind === 'action' && words.every((w) => `${a.label} ${a.words}`.toLowerCase().includes(w)))
       : actions.slice(0, 5)
-    const found = searchIcons(icons, q).slice(0, words.length ? 60 : 24)
-    return [...acts, ...found.map((icon) => ({ kind: 'icon' as const, id: `i-${icon.name}`, icon }))]
-  }, [q, actions])
+    const asItems = (list: IconDef[], group: string, key: string) => list.map((icon) => ({ kind: 'icon' as const, id: `${key}-${icon.name}`, icon, group }))
+    if (!words.length) {
+      // empty query: what you used last and what you starred, then a sampler
+      const recent = coll.recents.slice(0, 6)
+      const fav = coll.favorites.filter((f) => !recent.includes(f)).slice(0, 8)
+      const seen = new Set([...recent, ...fav].map((i) => i.name))
+      return [
+        ...acts,
+        ...asItems(recent, 'Recent', 'r'),
+        ...asItems(fav, 'Favorites', 'f'),
+        ...asItems(icons.filter((i) => !seen.has(i.name)).slice(0, 24), 'Icons', 'i'),
+      ]
+    }
+    return [...acts, ...asItems(searchIcons(icons, q).slice(0, 60), 'Icons', 'i')]
+  }, [q, actions, coll.recents, coll.favorites])
 
   const cur = items[Math.min(active, items.length - 1)]
   const curIcon = cur?.kind === 'icon' ? cur.icon : undefined
@@ -110,27 +126,30 @@ export function Palette() {
     if (curIcon) playMotion(previewRef.current?.querySelector('svg') ?? null, curIcon)
   }, [curIcon])
 
-  useEffect(() => {
-    if (!flash) return
-    const t = setTimeout(() => setFlash(null), 1600)
-    return () => clearTimeout(t)
-  }, [flash])
-
-  const runIcon = (icon: IconDef, how: 'open' | 'studio' | 'copy') => {
-    if (how === 'open') return go(`#/icons/${icon.name}`)
+  const runIcon = (icon: IconDef, how: 'open' | 'studio' | 'copy' | 'favorite') => {
+    if (how === 'open') {
+      coll.touch(icon.name)
+      return go(`#/icons/${icon.name}`)
+    }
     if (how === 'studio') {
       const was = studio.has(icon.name)
       studio.toggle(icon.name)
-      setFlash(was ? `Removed ${icon.name}` : `Added ${icon.name} to Studio`)
+      toast(was ? `Removed ${icon.name} from Studio` : `Added ${icon.name} to Studio`, was ? 'minus' : 'plus')
       return
     }
-    void copyText(svgString(icon, prefs, accent)).then(() => setFlash(`Copied ${icon.name}.svg`))
+    if (how === 'favorite') {
+      const on = coll.toggleFavorite(icon.name)
+      toast(on ? `Starred ${icon.name}` : `Unstarred ${icon.name}`, 'star')
+      return
+    }
+    coll.touch(icon.name)
+    void copyText(svgString(icon, prefs, accent)).then(() => toast(`Copied ${icon.name}.svg`))
   }
 
-  const run = (item: Item | undefined, e?: { metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean }) => {
+  const run = (item: Item | undefined, e?: { metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean }) => {
     if (!item) return
     if (item.kind === 'action') return item.run()
-    runIcon(item.icon, e?.metaKey || e?.ctrlKey ? 'studio' : e?.shiftKey ? 'copy' : 'open')
+    runIcon(item.icon, e?.metaKey || e?.ctrlKey ? 'studio' : e?.shiftKey ? 'copy' : e?.altKey ? 'favorite' : 'open')
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -150,7 +169,7 @@ export function Palette() {
   }
 
   let lastGroup = ''
-  const groupOf = (it: Item) => (it.kind === 'action' ? 'Go to' : 'Icons')
+  const groupOf = (it: Item) => (it.kind === 'action' ? 'Go to' : it.group)
 
   return (
     <>
@@ -224,6 +243,11 @@ export function Palette() {
                               </span>
                               <span className="pal-label">{it.icon.name}</span>
                               <span className="pal-meta">{CATEGORIES[it.icon.category]}</span>
+                              {coll.isFavorite(it.icon.name) && (
+                                <span className="pal-star" aria-label="Starred">
+                                  <Glyph name="star" variant="solid" size={12} />
+                                </span>
+                              )}
                               {studio.has(it.icon.name) && <span className="pal-dot" aria-label="In Studio" />}
                             </>
                           ) : (
@@ -285,16 +309,12 @@ export function Palette() {
                   <kbd>⇧</kbd>
                   <kbd>↵</kbd> copy SVG
                 </span>
+                <span>
+                  <kbd>⌥</kbd>
+                  <kbd>↵</kbd> star
+                </span>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {flash && (
-          <motion.div className="toast" role="status" initial={{ opacity: 0, y: 12, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: 8, x: '-50%' }}>
-            <Glyph name="check" size={15} />
-            {flash}
           </motion.div>
         )}
       </AnimatePresence>

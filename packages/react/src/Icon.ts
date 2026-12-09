@@ -67,6 +67,8 @@ export const Icon = forwardRef<SVGSVGElement, IconProps & { icon: IconDef }>(fun
 
   return createElement(
     'svg',
+    // forwarding the ref to the <svg>, not reading it during render
+    // oxlint-disable-next-line react/refs
     { ...props, ref },
     title ? createElement('title', { key: 't' }, title) : null,
     ...(root.children ?? []).map((c, i) => toReact(c, i)),

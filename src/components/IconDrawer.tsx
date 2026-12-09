@@ -4,13 +4,44 @@ import { Icon } from '@maniculeicons/react'
 import { hoverMotion } from '../lib/motion'
 import { useStudio } from '../lib/studio'
 import { usePrefs } from '../lib/prefs'
-import { downloadPng, downloadSvg, htmlString, jsxString, pascal, svgString } from '../lib/exporters'
+import { cssString, dataUriString, downloadPng, downloadSvg, htmlString, jsxString, pascal, svgString } from '../lib/exporters'
 import { navigate } from '../lib/router'
+import { useCollections } from '../lib/collections'
+import { isTyping, toast } from '../lib/events'
+import { PALETTE } from '../lib/prefs'
 import { Code, CopyButton, Glyph } from './ui'
+
+type Tab = 'react' | 'html' | 'svg' | 'css' | 'uri'
+const TABS: { id: Tab; label: string; lang: string }[] = [
+  { id: 'react', label: 'React', lang: 'tsx' },
+  { id: 'html', label: 'Web component', lang: 'html' },
+  { id: 'svg', label: 'SVG', lang: 'svg' },
+  { id: 'css', label: 'CSS', lang: 'css' },
+  { id: 'uri', label: 'Data URI', lang: 'txt' },
+]
+const LADDER = [16, 20, 24, 32, 48]
 
 export function IconDrawer({ icon, onClose, onStep }: { icon: IconDef; onClose: () => void; onStep: (d: 1 | -1) => void }) {
   const { prefs, set, ink, accent } = usePrefs()
-  const [tab, setTab] = useState<'react' | 'html' | 'svg'>('react')
+  const [tab, setTab] = useState<Tab>(() => {
+    try {
+      const t = localStorage.getItem('manicule-tab')
+      return TABS.some((x) => x.id === t) ? (t as Tab) : 'react'
+    } catch {
+      return 'react'
+    }
+  })
+  const pickTab = (t: Tab) => {
+    setTab(t)
+    try {
+      localStorage.setItem('manicule-tab', t)
+    } catch {
+      /* ignore */
+    }
+  }
+  const coll = useCollections()
+  const starred = coll.isFavorite(icon.name)
+  const used = () => coll.touch(icon.name)
   const [grid, setGrid] = useState(true)
   const stageMotion = hoverMotion(icon)
   const studio = useStudio()
@@ -33,14 +64,18 @@ export function IconDrawer({ icon, onClose, onStep }: { icon: IconDef; onClose: 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest('input, textarea')) return
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey) return
+      // leave the palette and shortcut sheet their own Escape
+      if (document.documentElement.classList.contains('modal-open')) return
       if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowRight') onStep(1)
       if (e.key === 'ArrowLeft') onStep(-1)
+      const n = Number(e.key)
+      if (n >= 1 && n <= STYLES.length) set({ style: STYLES[n - 1] })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, onStep])
+  }, [onClose, onStep, set])
 
   const common = {
     strokeWidth: prefs.strokeWidth,
@@ -58,6 +93,19 @@ export function IconDrawer({ icon, onClose, onStep }: { icon: IconDef; onClose: 
           </span>
         </div>
         <div className="drawer-nav">
+          <button
+            type="button"
+            className={`icon-btn star-btn${starred ? ' on' : ''}`}
+            aria-pressed={starred}
+            aria-label={starred ? `Unstar ${icon.name}` : `Star ${icon.name}`}
+            title={starred ? 'Starred' : 'Star'}
+            onClick={() => {
+              const on = coll.toggleFavorite(icon.name)
+              toast(on ? `Starred ${icon.name}` : `Unstarred ${icon.name}`, 'star')
+            }}
+          >
+            <Glyph name="star" variant={starred ? 'solid' : 'outline'} />
+          </button>
           <button type="button" className="icon-btn" onClick={() => onStep(-1)} aria-label="Previous icon">
             <Glyph name="chevron-left" />
           </button>
@@ -90,11 +138,31 @@ export function IconDrawer({ icon, onClose, onStep }: { icon: IconDef; onClose: 
       </div>
 
       <div className="variants" role="radiogroup" aria-label="Style">
-        {STYLES.map((s) => (
-          <button key={s} type="button" role="radio" aria-checked={s === prefs.style} className={s === prefs.style ? 'on' : ''} onClick={() => set({ style: s })} title={STYLE_META[s].label}>
+        {STYLES.map((s, i) => (
+          <button key={s} type="button" role="radio" aria-checked={s === prefs.style} className={s === prefs.style ? 'on' : ''} onClick={() => set({ style: s })} title={`${STYLE_META[s].label} (${i + 1})`}>
             <Icon icon={icon} variant={s} size={26} {...common} />
             <span>{STYLE_META[s].label}</span>
           </button>
+        ))}
+      </div>
+
+      <div className="ladder" aria-label="Actual sizes">
+        {(['light', 'dark'] as const).map((t) => (
+          <div key={t} className={`ladder-row ladder-${t}`}>
+            {LADDER.map((px) => (
+              <span key={px} className="ladder-cell">
+                <Icon
+                  icon={icon}
+                  variant={prefs.style === 'animated' ? 'outline' : prefs.style}
+                  size={px}
+                  strokeWidth={prefs.strokeWidth}
+                  color={prefs.color ?? PALETTE[t].ink}
+                  secondaryColor={prefs.secondary ?? PALETTE[t].accent}
+                />
+                {t === 'light' && <small>{px}</small>}
+              </span>
+            ))}
+          </div>
         ))}
       </div>
 
@@ -112,27 +180,46 @@ export function IconDrawer({ icon, onClose, onStep }: { icon: IconDef; onClose: 
       </div>
 
       <div className="drawer-actions">
-        <CopyButton className="btn primary" label="Copy SVG" text={() => svgString(icon, prefs, accent)} />
-        <CopyButton className="btn" label="Copy JSX" text={() => jsxString(icon, prefs)} />
-        <button type="button" className="btn" onClick={() => downloadSvg(icon, prefs, accent)}>
+        <CopyButton className="btn primary" label="Copy SVG" text={() => (used(), svgString(icon, prefs, accent))} />
+        <CopyButton className="btn" label="Copy JSX" text={() => (used(), jsxString(icon, prefs))} />
+        <button type="button" className="btn" onClick={() => (used(), downloadSvg(icon, prefs, accent))}>
           <Glyph name="download" size={15} /> SVG
         </button>
-        <button type="button" className="btn" onClick={() => downloadPng(icon, prefs, ink, accent)}>
+        <button type="button" className="btn" onClick={() => (used(), downloadPng(icon, prefs, ink, accent))}>
           <Glyph name="image" size={15} /> PNG
         </button>
       </div>
 
-      <div className="tabs" role="tablist">
-        {(['react', 'html', 'svg'] as const).map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {{ react: 'React', html: 'Web component', svg: 'SVG' }[t]}
+      <div className="tabs" role="tablist" aria-label="Code format">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => pickTab(t.id)}>
+            {t.label}
           </button>
         ))}
       </div>
       <Code
-        code={tab === 'react' ? jsxString(icon, prefs) : tab === 'html' ? htmlString(icon, prefs) : svgString(icon, prefs, accent)}
-        lang={{ react: 'tsx', html: 'html', svg: 'svg' }[tab]}
+        code={
+          tab === 'react'
+            ? jsxString(icon, prefs)
+            : tab === 'html'
+              ? htmlString(icon, prefs)
+              : tab === 'svg'
+                ? svgString(icon, prefs, accent)
+                : tab === 'css'
+                  ? cssString(icon, prefs, accent, ink)
+                  : dataUriString(icon, prefs, accent, ink)
+        }
+        lang={TABS.find((t) => t.id === tab)!.lang}
+        wrap={tab === 'css' || tab === 'uri'}
+        onCopy={used}
       />
+      {tab === 'css' && (
+        <p className="muted drawer-note">
+          {prefs.style === 'gradient' || prefs.style === 'glass' || prefs.color
+            ? 'Two-color styles and fixed colors ship as a background image.'
+            : 'A mask, so the icon follows the element’s text color.'}
+        </p>
+      )}
 
       {related.length ? (
         <div className="drawer-section">

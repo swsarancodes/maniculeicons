@@ -1,7 +1,7 @@
 import { getIcon } from '@maniculeicons/icons'
 import { Icon } from '@maniculeicons/react'
 import { href } from '../lib/router'
-import { openPalette } from './Palette'
+import { openPalette } from '../lib/events'
 import { Glyph, RegMarks } from './ui'
 
 export function NotFound() {
