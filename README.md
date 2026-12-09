@@ -1,6 +1,6 @@
 # ☞ Manicule Icons
 
-[manicule.online](https://manicule.online) · [Studio](https://manicule.online/#/studio) · [Docs](https://manicule.online/#/docs)
+[manicule.online](https://manicule.online) · [Studio](https://manicule.online/#/studio) · [Lab](https://manicule.online/#/lab) · [Docs](https://manicule.online/#/docs)
 
 **Icons drawn once, rendered seven ways.** An open-source icon library where every
 icon is a single 24px drawing, and a small renderer turns it into seven styles:
@@ -46,9 +46,10 @@ Props: `variant`, `size`, `strokeWidth`, `absoluteStrokeWidth`, `color`,
 `secondaryColor`, `tintOpacity`, `duration`, `loop`, `title`, plus any SVG prop.
 
 ```ts
-import { getIcon, renderSvg } from '@maniculeicons/icons'
+import { getIcon, renderSvg, lintIcon } from '@maniculeicons/icons'
 
 renderSvg(getIcon('camera')!, { style: 'gradient', size: 32 })
+lintIcon(myIcon)   // the drawing rules `bun run check` enforces, as data
 ```
 
 Not using React? The web component works in Vue, Svelte, Astro or plain HTML:
@@ -64,10 +65,18 @@ Not using React? The web component works in Vue, Svelte, Astro or plain HTML:
 - **Library**: search every icon (synonyms, plurals and typos welcome), switch
   styles live, tune size, stroke and color, star favorites, and copy SVG, JSX,
   web-component, CSS or data-URI code. Search links are shareable.
+- **Draw to search**: can't name it? Press **D** and sketch the shape; icons
+  are ranked by likeness while you draw.
 - **Studio**: collect icons, style the whole set or single icons (color,
   stroke, background plate, motion), preview the set in phone, desktop and
   home-screen mockups, undo and redo, share the set as a link, and export SVG,
   PNG, a sprite, React code or a zip.
+- **Lab**: draw an icon as layers and see it in all seven styles as you work.
+  Drag shapes, path nodes and curve handles on the 24 grid; paste SVG from any
+  icon set (other grids are rescaled); remix any icon; get the same checks as
+  `bun run check`; copy the icon source, share the drawing as a link or propose
+  it as an icon request.
+- **Offline**: installable, and works without a connection after the first visit.
 - **⌘K** anywhere: jump to any icon, copy it, star it, or add it to the Studio.
   Press **?** for every shortcut.
 
@@ -102,9 +111,11 @@ bun install
 bun run dev                 # generates code from icon sources, starts the site
 bun run check               # validates every icon
 bun test                    # renders every icon in every style
+bun run smoke               # builds the site and clicks through it in headless Chrome
 bun run sheet -- --names camera,heart --scale 3   # contact sheet PNG, all styles
 bun run build:packages      # builds packages/*/dist
 bun run og                  # regenerates the social preview image
+bun scripts/pwa-icons.ts    # regenerates the app icons for the web manifest
 ```
 
 Repository layout:
@@ -121,7 +132,9 @@ docs/DRAWING-ICONS.md          how to draw an icon
 
 ## Contributing an icon
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and
+The fastest way is the [Lab](https://manicule.online/#/lab): draw or paste your
+icon, fix what the checks flag, and copy the icon source. Then read
+[CONTRIBUTING.md](CONTRIBUTING.md) and
 [docs/DRAWING-ICONS.md](docs/DRAWING-ICONS.md), add your icon to the right
 category file, check it in every style with the contact sheet, run
 `bun run check && bun test`, and open a pull request. Want an icon you can't

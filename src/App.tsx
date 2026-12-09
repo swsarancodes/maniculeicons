@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { MotionConfig } from 'motion/react'
 import { Footer, Header } from './components/Chrome'
 import { NotFound } from './components/NotFound'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { Palette } from './components/Palette'
 import { Shortcuts } from './components/Shortcuts'
 import { Toaster } from './components/Toaster'
@@ -13,6 +15,7 @@ import Home from './pages/Home'
 const Library = lazy(() => import('./pages/Library'))
 const Docs = lazy(() => import('./pages/Docs'))
 const Studio = lazy(() => import('./pages/Studio'))
+const Lab = lazy(() => import('./pages/Lab'))
 
 /** Shown for the beat it takes a lazy page to arrive: the shape of the page, not a blank. */
 function PageLoading({ page }: { page: string }) {
@@ -49,8 +52,10 @@ function Shell() {
   }, [route.page])
 
   useEffect(() => {
-    const titles = { home: 'Manicule Icons', icons: 'Icons — Manicule', docs: 'Docs — Manicule', studio: 'Studio — Manicule' }
+    const titles = { home: 'Manicule Icons', icons: 'Icons — Manicule', docs: 'Docs — Manicule', studio: 'Studio — Manicule', lab: 'Lab — Manicule' }
     // an open icon names the tab, so shared and pinned tabs say what they hold
+    // the Lab names its own tab after the drawing
+    if (route.page === 'lab') return
     document.title = route.icon && route.page === 'icons' ? `${route.icon} icon — Manicule` : titles[route.page]
   }, [route.page, route.icon])
 
@@ -61,14 +66,17 @@ function Shell() {
       </a>
       <Header route={route} />
       <main id="main">
-        {route.missing ? <NotFound /> : route.page === 'home' && <Home />}
-        <Suspense fallback={<PageLoading page={route.page} />}>
-          {route.page === 'icons' && <Library selected={route.icon} query={route.query} />}
-          {route.page === 'docs' && <Docs />}
-          {route.page === 'studio' && <Studio focus={route.icon} query={route.query} />}
-        </Suspense>
+        <ErrorBoundary resetKey={`${route.page}/${route.icon ?? ''}`}>
+          {route.missing ? <NotFound /> : route.page === 'home' && <Home />}
+          <Suspense fallback={<PageLoading page={route.page} />}>
+            {route.page === 'icons' && <Library selected={route.icon} query={route.query} />}
+            {route.page === 'docs' && <Docs />}
+            {route.page === 'studio' && <Studio focus={route.icon} query={route.query} />}
+            {route.page === 'lab' && <Lab icon={route.icon} query={route.query} />}
+          </Suspense>
+        </ErrorBoundary>
       </main>
-      {route.page !== 'icons' && route.page !== 'studio' && <Footer />}
+      {route.page !== 'icons' && route.page !== 'studio' && route.page !== 'lab' && <Footer />}
       <Palette />
       <Shortcuts />
       <Toaster />
@@ -78,12 +86,14 @@ function Shell() {
 
 export default function App() {
   return (
-    <PrefsProvider>
-      <CollectionsProvider>
-        <StudioProvider>
-          <Shell />
-        </StudioProvider>
-      </CollectionsProvider>
-    </PrefsProvider>
+    <MotionConfig reducedMotion="user">
+      <PrefsProvider>
+        <CollectionsProvider>
+          <StudioProvider>
+            <Shell />
+          </StudioProvider>
+        </CollectionsProvider>
+      </PrefsProvider>
+    </MotionConfig>
   )
 }

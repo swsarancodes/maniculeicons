@@ -222,7 +222,7 @@ function Draw() {
     <section className="section pair" id="contribute">
       <div>
         <h2 className="section-title">Draw one</h2>
-        <p className="section-lede">An icon is a few shapes and a role for each. Add yours to the set, open a pull request, and it renders in all seven styles — nothing else to draw.</p>
+        <p className="section-lede">An icon is a few shapes and a role for each. Draw yours in the Lab — or paste an SVG from anywhere — and watch it render in all seven styles as you go.</p>
       </div>
       <div className="pair-body">
         <Code code={SOURCE} lang="icons/media.ts" copy={false} />
@@ -231,9 +231,14 @@ function Draw() {
             <Icon key={s} icon={cam} variant={s} size={32} color={ink} secondaryColor={accent} />
           ))}
         </div>
-        <a className="btn" href={`${GITHUB_URL}/blob/main/docs/DRAWING-ICONS.md`} target="_blank" rel="noreferrer">
-          Drawing guide
-        </a>
+        <div className="draw-ctas">
+          <a className="btn primary" href={href('lab')}>
+            <Glyph name="pen-tool" size={15} /> Open the Lab
+          </a>
+          <a className="btn" href={`${GITHUB_URL}/blob/main/docs/DRAWING-ICONS.md`} target="_blank" rel="noreferrer">
+            Drawing guide
+          </a>
+        </div>
       </div>
     </section>
   )

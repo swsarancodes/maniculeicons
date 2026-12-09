@@ -107,6 +107,7 @@ export function Header({ route }: { route: Route }) {
             Studio
             {selection.length > 0 && <span className="nav-count">{selection.length}</span>}
           </a>
+          {link('lab', 'Lab')}
           {link('docs', 'Docs')}
           <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="hide-sm">
             GitHub
@@ -134,6 +135,7 @@ const FOOTER: { title: string; links: { label: string; to: string; ext?: boolean
     links: [
       { label: 'Icons', to: href('icons') },
       { label: 'Studio', to: href('studio') },
+      { label: 'Lab', to: href('lab') },
       { label: 'Styles', to: '#/styles' },
     ],
   },

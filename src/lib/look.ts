@@ -47,8 +47,14 @@ export interface StudioState {
 export const DARK_LOOK: Partial<Look> = { color: '#F3EFE8', secondary: '#FF6A47', bgColor: '#1F1D1B' }
 /* ── share links: the whole studio state in the URL, no server ── */
 
-const b64 = (str: string) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-const unb64 = (str: string) =>
+export const b64 = (str: string) => {
+  const bytes = new TextEncoder().encode(str)
+  // in chunks: spreading a large array into fromCharCode overflows the stack
+  let bin = ''
+  for (let i = 0; i < bytes.length; i += 0x2000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x2000))
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+export const unb64 = (str: string) =>
   new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))
 
 /** Only what differs from the defaults goes in the link, to keep it short. */

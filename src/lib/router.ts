@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export type Page = 'home' | 'icons' | 'docs' | 'studio'
+export type Page = 'home' | 'icons' | 'docs' | 'studio' | 'lab'
 export type Route = { page: Page; icon?: string; anchor?: string; query: URLSearchParams; missing?: boolean }
 
 function parse(): Route {
@@ -12,6 +12,7 @@ function parse(): Route {
   if (page === 'icons') return { page: 'icons', icon: icon || undefined, query }
   if (page === 'docs') return { page: 'docs', anchor, query }
   if (page === 'studio') return { page: 'studio', icon: icon || undefined, query }
+  if (page === 'lab') return { page: 'lab', icon: icon || undefined, query }
   // `#/` and in-page anchors on home (`#/use`) are home; a deeper unknown path is a 404
   return { page: 'home', anchor: page || undefined, query, missing: path.includes('/') }
 }

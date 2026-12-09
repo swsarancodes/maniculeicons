@@ -21,6 +21,7 @@ const GROUPS: { title: string; glyph: string; keys: [string[], string][] }[] = [
     glyph: 'grid',
     keys: [
       [['/'], 'Focus the search field'],
+      [['D'], 'Draw to search'],
       [['←', '→', '↑', '↓'], 'Move across the grid'],
       [['↵'], 'Open the focused icon'],
       [['C'], 'Copy the focused icon as SVG'],
@@ -48,6 +49,24 @@ const GROUPS: { title: string; glyph: string; keys: [string[], string][] }[] = [
       [['⌫'], 'Remove the focused icon'],
       [[MOD, 'Z'], 'Undo'],
       [[MOD, '⇧', 'Z'], 'Redo'],
+    ],
+  },
+  {
+    title: 'Lab',
+    glyph: 'pen-tool',
+    keys: [
+      [['drag'], 'Move a shape; drag a handle to reshape'],
+      [['⌥', 'drag'], 'Move without snapping'],
+      [['←', '→', '↑', '↓'], 'Nudge the selected layer (⇧ for 1)'],
+      [['R'], 'Cycle the selected layer’s role'],
+      [['[', ']'], 'Move the layer up or down the list'],
+      [['⌫'], 'Delete the selected layer'],
+      [[MOD, 'D'], 'Duplicate the selected layer'],
+      [['V'], 'Anatomy or style preview'],
+      [['1', '…', '7'], 'Preview a style'],
+      [['G'], 'Toggle the grid'],
+      [[MOD, 'V'], 'Paste SVG to import it'],
+      [[MOD, 'Z'], 'Undo'],
     ],
   },
   {

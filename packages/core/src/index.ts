@@ -1,6 +1,7 @@
 export * from './types'
 export { iconToNode, nodeToString, renderSvg, DEFAULT_SECONDARY } from './render'
 export { icons } from './icons'
+export { lintIcon, layerRole, type LintIssue } from './lint'
 
 import { icons } from './icons'
 import type { IconDef } from './types'

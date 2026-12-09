@@ -13,6 +13,9 @@ import { searchIcons, suggest } from '../lib/search'
 import { useCollections } from '../lib/collections'
 import { copyText, svgString } from '../lib/exporters'
 import { isTyping, toast } from '../lib/events'
+import { SketchPad } from '../components/SketchPad'
+import { rankBySketch } from '../lib/sketch'
+import type { Pt } from '../lib/pathdata'
 
 const COLORS = ['#E0482A', '#2F6BFF', '#14A06B', '#E8A300', '#E5484D', '#0EA5B7']
 const SECONDARIES = ['#FF5A36', '#FFB224', '#2F6BFF', '#14A06B', '#F25DA4', '#7C8CFF']
@@ -135,6 +138,8 @@ export default function Library({ selected, query }: { selected?: string; query:
     return isView(c) ? c : 'all'
   })
   const gridRef = useRef<HTMLDivElement>(null)
+  /** null: the sketch pad is closed; otherwise the strokes drawn so far */
+  const [sketch, setSketch] = useState<Pt[][] | null>(() => (query.has('draw') ? [] : null))
 
   // a style in the link (from the palette or a shared URL) wins once, on arrival
   const linkStyle = query.get('style')
@@ -144,8 +149,12 @@ export default function Library({ selected, query }: { selected?: string; query:
   }, [linkStyle])
 
   useEffect(() => {
-    setQuery({ q: q.trim() || null, c: cat === 'all' ? null : cat, style: null })
+    setQuery({ q: q.trim() || null, c: cat === 'all' ? null : cat, style: null, draw: null })
   }, [q, cat])
+  // `?draw=1` opens the pad once; don't let it ride along into icon links
+  useEffect(() => {
+    if (query.has('draw')) setQuery({ draw: null })
+  }, [query])
 
   // Links that change the query while the library is open (nav, tag chips, the palette):
   // each navigation parses a fresh query object, so adjust state during render when it
@@ -156,9 +165,12 @@ export default function Library({ selected, query }: { selected?: string; query:
     setQ(query.get('q') ?? '')
     const c = query.get('c')
     setCat(isView(c) ? c : 'all')
+    if (query.has('draw')) setSketch((s) => s ?? [])
   }
   const dq = useDeferredValue(q)
   const searchRef = useRef<HTMLInputElement>(null)
+  const ds = useDeferredValue(sketch)
+  const sketching = Boolean(ds?.length)
 
   const counts = useMemo(() => {
     const c: Partial<Record<CategoryId, number>> = {}
@@ -169,10 +181,11 @@ export default function Library({ selected, query }: { selected?: string; query:
   const list = useMemo(() => {
     const pool =
       cat === 'all' ? icons : cat === 'favorites' ? coll.favorites : cat === 'recent' ? coll.recents : icons.filter((i) => i.category === cat)
-    return searchIcons(pool, dq)
-  }, [cat, dq, coll.favorites, coll.recents])
+    const found = searchIcons(pool, dq)
+    return ds?.length ? rankBySketch(found, ds, 48) : found
+  }, [cat, dq, ds, coll.favorites, coll.recents])
   const didYouMean = useMemo(() => (list.length ? [] : suggest(icons, dq)), [list.length, dq])
-  const viewName = cat === 'all' ? 'All icons' : cat === 'favorites' ? 'Favorites' : cat === 'recent' ? 'Recent' : CATEGORIES[cat]
+  const viewName = sketching ? 'Closest to your sketch' : cat === 'all' ? 'All icons' : cat === 'favorites' ? 'Favorites' : cat === 'recent' ? 'Recent' : CATEGORIES[cat]
 
   const current = selected ? getIcon(selected) : undefined
 
@@ -183,6 +196,13 @@ export default function Library({ selected, query }: { selected?: string; query:
         searchRef.current?.focus()
         searchRef.current?.select()
       }
+      const busy = isTyping(e) || e.metaKey || e.ctrlKey || e.altKey || document.documentElement.classList.contains('modal-open')
+      if (!busy && e.key.toLowerCase() === 'd') {
+        e.preventDefault()
+        setSketch((s) => (s ? null : []))
+      }
+      // the icon panel keeps Escape while it's open
+      if (e.key === 'Escape' && !busy && !document.querySelector('.drawer')) setSketch(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -271,6 +291,16 @@ export default function Library({ selected, query }: { selected?: string; query:
               ) : (
                 <kbd>/</kbd>
               )}
+              <button
+                type="button"
+                className={`icon-btn sm draw-btn${sketch ? ' on' : ''}`}
+                onClick={() => setSketch((s) => (s ? null : []))}
+                aria-pressed={Boolean(sketch)}
+                aria-label="Draw to search"
+                title="Draw to search (D)"
+              >
+                <Glyph name="pen-tool" size={16} />
+              </button>
             </label>
             <Segmented label="Icon style" value={prefs.style} options={STYLES} onChange={(style) => set({ style })} render={(s) => <StyleLabel style={s} />} />
           </div>
@@ -314,6 +344,22 @@ export default function Library({ selected, query }: { selected?: string; query:
           </div>
         </div>
 
+        <AnimatePresence>
+          {sketch && (
+            <SketchPad
+              strokes={sketch}
+              onChange={setSketch}
+              onClose={() => {
+                setSketch(null)
+                searchRef.current?.focus()
+              }}
+            />
+          )}
+        </AnimatePresence>
+        <span className="sr" role="status">
+          {sketching ? `${list.length} icons closest to your sketch` : ''}
+        </span>
+
         <div className="lib-head">
           <div>
             <h1>
@@ -334,6 +380,11 @@ export default function Library({ selected, query }: { selected?: string; query:
             {cat === 'recent' && list.length > 0 && (
               <button type="button" className="btn ghost sm" onClick={coll.clearRecents}>
                 Clear recent
+              </button>
+            )}
+            {sketching && (
+              <button type="button" className="btn ghost sm" onClick={() => setSketch([])}>
+                <Glyph name="eraser" size={14} /> Clear sketch
               </button>
             )}
             {list.length > 0 && (
