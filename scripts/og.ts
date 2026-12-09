@@ -3,72 +3,139 @@
  *
  *   bun scripts/og.ts
  *
- * Renders with macOS qlmanage (square thumbnails only), so the card is drawn
- * in the middle band of a 1200×1200 canvas and cropped with sips.
+ * Builds the card as HTML with the site's real fonts (Instrument Serif, Geist)
+ * and screenshots it with a headless Chromium browser (Chrome, Brave, Edge or
+ * Chromium; set CHROME_PATH to pick one).
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { getIcon, iconToNode, icons, nodeToString, type IconStyle } from '../packages/core/src'
 
 const W = 1200
 const H = 630
-const S = 1200
-const top = (S - H) / 2
-const bg = '#161513'
-const ink = '#EFE9DE'
-const muted = '#8A847A'
+const bg = '#0F0F0E'
+const ink = '#F3EFE8'
+const muted = '#8F8A82'
 const accent = '#FF6A47'
 
-let body = `<rect width="${S}" height="${S}" fill="${bg}"/>`
-body += `<g transform="translate(0 ${top})">`
+const svg = (name: string, style: IconStyle, size: number, color: string, id: string) => {
+  const icon = getIcon(name)
+  if (!icon) throw new Error(`no icon ${name}`)
+  return nodeToString(iconToNode(icon, { style, size, color, secondaryColor: accent, idPrefix: id }))
+}
 
-// faint 24-unit grid on the right, like the specimen frames on the site
-for (let x = 700; x <= 1140; x += 22) body += `<line x1="${x}" y1="84" x2="${x}" y2="546" stroke="${ink}" stroke-opacity="0.05"/>`
-for (let y = 84; y <= 546; y += 22) body += `<line x1="700" y1="${y}" x2="1140" y2="${y}" stroke="${ink}" stroke-opacity="0.05"/>`
-
-// registration marks
-const reg = (x: number, y: number) =>
-  `<g stroke="${accent}" stroke-width="1.5" fill="none"><circle cx="${x}" cy="${y}" r="6"/><line x1="${x - 12}" y1="${y}" x2="${x + 12}" y2="${y}"/><line x1="${x}" y1="${y - 12}" x2="${x}" y2="${y + 12}"/></g>`
-body += reg(48, 48) + reg(W - 48, 48) + reg(48, H - 48) + reg(W - 48, H - 48)
-
-// wordmark
-const mark = iconToNode(getIcon('manicule')!, { style: 'solid', size: 34, color: ink, idPrefix: 'mk' })
-mark.attrs.x = 88
-mark.attrs.y = 92
-body += nodeToString(mark)
-body += `<text x="132" y="117" font-family="Helvetica Neue, Helvetica, Arial" font-size="26" font-weight="600" fill="${ink}">Manicule</text>`
-
-// headline
-body += `<text font-family="Georgia, 'Times New Roman', serif" font-size="60" fill="${ink}" letter-spacing="-0.5">`
-body += `<tspan x="88" y="292">Icons drawn once,</tspan><tspan x="88" y="362">rendered seven ways</tspan></text>`
-body += `<text x="88" y="440" font-family="Helvetica Neue, Helvetica, Arial" font-size="22" fill="${muted}">${icons.length} open-source icons · seven styles · MIT</text>`
-
-// specimen: rows of icons, each row a different style
-const rows: { style: IconStyle; names: string[] }[] = [
-  { style: 'outline', names: ['bell', 'camera', 'heart', 'cloud', 'lock'] },
-  { style: 'duotone', names: ['calendar', 'mail', 'home', 'settings', 'star'] },
-  { style: 'glass', names: ['folder', 'music', 'shield-check', 'zap', 'gift'] },
-  { style: 'gradient', names: ['rocket', 'compass', 'trophy', 'flame', 'globe'] },
+// The field: a grid of outline icons, like the hero. The loupe shows the same
+// grid magnified, in color, clipped to a circle.
+const FIELD = [
+  'bell', 'camera', 'heart', 'cloud', 'lock', 'calendar', 'mail', 'home', 'settings', 'star',
+  'folder', 'music', 'shield-check', 'zap', 'gift', 'rocket', 'compass', 'trophy', 'flame', 'globe',
+  'map-pin', 'message-circle', 'lightbulb', 'play-circle', 'bookmark', 'user', 'search', 'image',
+  'coffee', 'headphones', 'sparkles', 'palette', 'key', 'wallet', 'umbrella', 'leaf', 'plane',
+  'chart-candlestick', 'fingerprint', 'sailboat', 'brain', 'clapperboard', 'piano', 'earth',
 ]
-rows.forEach((row, r) => {
-  row.names.forEach((n, c) => {
-    const icon = getIcon(n)
-    if (!icon) return
-    const node = iconToNode(icon, { style: row.style, size: 52, color: ink, secondaryColor: accent, idPrefix: `og${r}${c}` })
-    node.attrs.x = 734 + c * 82
-    node.attrs.y = 128 + r * 100
-    body += nodeToString(node)
-  })
-})
-body += '</g>'
+const CELL = 84
+const cols = Math.ceil(W / CELL) + 1
+const rows = Math.ceil(H / CELL) + 1
+const offX = (W - cols * CELL) / 2
+const offY = (H - rows * CELL) / 2
+const cx = 900
+const cy = 300
+const R = 172
+const MAG = 1.18
+const LENS: IconStyle[] = ['glass', 'duotone', 'gradient', 'bulk', 'solid']
+
+let field = ''
+let lens = ''
+for (let r = 0; r < rows; r++) {
+  for (let c = 0; c < cols; c++) {
+    const i = r * cols + c
+    const name = FIELD[(i * 7) % FIELD.length]
+    const x = offX + c * CELL + CELL / 2
+    const y = offY + r * CELL + CELL / 2
+    field += `<div class="cell" style="left:${x - 13}px;top:${y - 13}px">${svg(name, 'outline', 26, ink, `f${i}`)}</div>`
+    // magnified copy around the loupe centre
+    const mx = cx + (x - cx) * MAG
+    const my = cy + (y - cy) * MAG
+    if (Math.hypot(mx - cx, my - cy) < R + 40) {
+      const s = 26 * MAG
+      lens += `<div class="cell" style="left:${mx - s / 2}px;top:${my - s / 2}px">${svg(name, LENS[i % LENS.length], s, ink, `l${i}`)}</div>`
+    }
+  }
+}
+
+const mark = svg('manicule', 'solid', 30, ink, 'mk')
+const tick = (x1: number, y1: number, x2: number, y2: number) =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${accent}" stroke-width="1.5" stroke-linecap="round"/>`
+
+const html = `<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: ${bg}; }
+  body { position: relative; font-family: Geist, sans-serif; color: ${ink}; -webkit-font-smoothing: antialiased; }
+  .cell { position: absolute; display: grid; }
+  .field { position: absolute; inset: 0; opacity: 0.16;
+    -webkit-mask-image: linear-gradient(90deg, transparent 50%, #000 72%); }
+  .lens { position: absolute; inset: 0; clip-path: circle(${R}px at ${cx}px ${cy}px); background: #151413; }
+  .ring { position: absolute; inset: 0; }
+  .copy { position: absolute; left: 80px; top: 0; bottom: 0; width: 600px; display: flex; flex-direction: column; justify-content: center; }
+  .brand { position: absolute; left: 80px; top: 64px; display: flex; align-items: center; gap: 12px; font: 600 26px Geist; letter-spacing: -0.01em; }
+  h1 { font: 400 82px/0.98 'Instrument Serif', serif; letter-spacing: -0.015em; margin-top: 8px; }
+  p { margin-top: 28px; font: 400 23px/1.4 Geist; color: ${muted}; }
+  p b { color: ${ink}; font-weight: 500; }
+  .url { position: absolute; left: 80px; bottom: 60px; font: 500 20px 'Geist Mono', monospace; color: ${ink}; display: flex; align-items: center; gap: 10px; }
+  .url i { width: 8px; height: 8px; border-radius: 50%; background: ${accent}; display: inline-block; }
+  .label { position: absolute; left: ${cx}px; top: ${cy + R + 22}px; transform: translateX(-50%); font: 500 15px 'Geist Mono', monospace; color: ${accent}; letter-spacing: 0.02em; }
+</style></head>
+<body>
+  <div class="field">${field}</div>
+  <div class="lens">${lens}</div>
+  <svg class="ring" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${accent}" stroke-opacity="0.85" stroke-width="1.5"/>
+    ${tick(cx, cy - R - 14, cx, cy - R + 10)}${tick(cx, cy + R - 10, cx, cy + R + 14)}
+    ${tick(cx - R - 14, cy, cx - R + 10, cy)}${tick(cx + R - 10, cy, cx + R + 14, cy)}
+  </svg>
+  <div class="label">7 styles · 1 drawing</div>
+  <div class="brand">${mark}<span>Manicule</span></div>
+  <div class="copy">
+    <h1>Icons drawn once,<br>rendered seven ways</h1>
+    <p><b>${icons.length} open-source icons</b> in outline, solid, duotone, bulk, gradient, glass and animated. MIT.</p>
+  </div>
+  <div class="url"><i></i>manicule.online</div>
+</body></html>`
 
 const out = resolve(join(process.env.TMPDIR ?? '/tmp', 'manicule-og'))
 mkdirSync(out, { recursive: true })
-const svgPath = join(out, 'og.svg')
-writeFileSync(svgPath, `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${body}</svg>`)
-execFileSync('qlmanage', ['-t', '-s', String(S), '-o', out, svgPath], { stdio: 'ignore' })
+const page = join(out, 'og.html')
+writeFileSync(page, html)
+
+const candidates = [
+  process.env.CHROME_PATH,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].filter(Boolean) as string[]
+const chrome = candidates.find((p) => existsSync(p))
+if (!chrome) throw new Error('No Chromium browser found; set CHROME_PATH.')
+
 const png = join(import.meta.dir, '..', 'public', 'og.png')
-renameSync(`${svgPath}.png`, png)
-execFileSync('sips', ['-c', String(H), String(W), png], { stdio: 'ignore' })
+execFileSync(
+  chrome,
+  [
+    '--headless=new',
+    '--disable-gpu',
+    '--hide-scrollbars',
+    '--force-device-scale-factor=1',
+    `--window-size=${W},${H}`,
+    '--virtual-time-budget=4000',
+    `--screenshot=${png}`,
+    `file://${page}`,
+  ],
+  { stdio: 'ignore' },
+)
 console.log(png)
