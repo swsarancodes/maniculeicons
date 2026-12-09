@@ -29,7 +29,7 @@ const stills = opt('stills')
 const audioOnly = args.includes('--audio')
 
 // 1. bundle
-const built = await Bun.build({ entrypoints: [join(ROOT, 'src/main.ts')], outdir: join(ROOT, 'dist'), target: 'browser', format: 'esm' })
+const built = await Bun.build({ entrypoints: [join(ROOT, 'src/main.ts'), join(ROOT, 'src/lab.ts')], outdir: join(ROOT, 'dist'), target: 'browser', format: 'esm' })
 if (!built.success) {
   for (const l of built.logs) console.error(l)
   process.exit(1)
@@ -51,7 +51,7 @@ const page = await browser.newPage()
 page.on('pageerror', (e) => console.error('page error:', e))
 page.on('console', (m) => m.type() === 'error' && console.error('console:', m.text()))
 await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 })
-await page.goto(`http://localhost:${server.port}/index.html`, { waitUntil: 'networkidle0' })
+await page.goto(`http://localhost:${server.port}/${opt('page', 'index.html')}`, { waitUntil: 'networkidle0' })
 await page.waitForFunction(() => window.__ready === true, { timeout: 60000 })
 const duration = await page.evaluate(() => window.__duration)
 
@@ -78,7 +78,7 @@ try {
     mkdirSync(dir, { recursive: true })
     for (const s of stills.split(',')) {
       await seek(Number(s))
-      await page.screenshot({ path: join(dir, `t${Number(s).toFixed(2)}.png`) as `${string}.png` })
+      await page.screenshot({ path: join(dir, `${opt('prefix', 't')}${Number(s).toFixed(2)}.png`) as `${string}.png` })
       console.log('✓ still', s)
     }
   } else if (audioOnly) {
